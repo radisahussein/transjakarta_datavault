@@ -10,6 +10,8 @@ REPO_ROOT = Path(__file__).parent.parent
 DB_PATH = REPO_ROOT / "datavault.duckdb"
 
 DAY_LABELS = {1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun"}
+FARE_TIERS = {0: "Free", 3500: "Rp 3,500", 20000: "Rp 20,000"}
+FIRST_FULL_DAY = pd.Timestamp("2023-04-03")
 ALL_CORRIDORS = "All corridors"
 
 
@@ -27,6 +29,20 @@ def fmt_idr(v):
     return f"Rp {m:.1f}M"
 
 
+def chart(fig, height):
+    fig.update_layout(
+        height=height,
+        margin=dict(l=0, r=0, t=10, b=0),
+        legend=dict(title_text="", orientation="h", yanchor="bottom", y=1, x=0),
+    )
+    st.plotly_chart(fig)
+
+
+def table_height(rows):
+    # st.dataframe draws 35 px rows plus a header row; set explicitly to show every row unscrolled
+    return 35 * (rows + 1) + 3
+
+
 st.set_page_config(
     page_title="TransJakarta Analytics",
     page_icon="🚌",
@@ -37,7 +53,15 @@ st.title("TransJakarta BRT — April 2023")
 st.caption("dbt + DuckDB analytics pipeline · datavault portfolio project")
 
 kpis = query("SELECT * FROM main_marts.mart_kpis").iloc[0]
-daily = query("SELECT * FROM main_marts.mart_daily_ridership ORDER BY trip_date, corridor_id")
+daily = query("""
+    SELECT
+        trip_date,
+        SUM(total_trips) AS total_trips,
+        CASE WHEN ISODOW(trip_date) >= 6 THEN 'Weekend' ELSE 'Weekday' END AS day_type
+    FROM main_marts.mart_daily_ridership
+    GROUP BY trip_date
+    ORDER BY trip_date
+""")
 corridors = query("SELECT * FROM main_marts.mart_corridor_stats ORDER BY total_trips DESC")
 corridors["label"] = corridors["corridor_id"] + " · " + corridors["corridor_name"]
 stops = query("SELECT * FROM main_marts.mart_stop_performance ORDER BY total_boardings DESC")
@@ -59,167 +83,152 @@ tab1, tab2, tab3, tab4 = st.tabs(
 
 # ── Tab 1: Daily Ridership ────────────────────────────────────────────────────
 with tab1:
-    st.subheader("Daily Trips — All Corridors")
-
-    daily_agg = (
-        daily.groupby("trip_date", as_index=False)
-        .agg(total_trips=("total_trips", "sum"), total_revenue=("total_revenue", "sum"))
-    )
-
-    fig = px.area(
-        daily_agg,
+    st.subheader("Daily trips")
+    fig = px.bar(
+        daily,
         x="trip_date",
         y="total_trips",
-        labels={"trip_date": "Date", "total_trips": "Trips"},
+        color="day_type",
+        category_orders={"day_type": ["Weekday", "Weekend"]},
+        labels={"trip_date": "Date", "total_trips": "Trips", "day_type": "Day"},
     )
-    fig.update_layout(margin=dict(l=0, r=0, t=20, b=0), height=300)
-    st.plotly_chart(fig)
+    fig.add_vrect(
+        x0=daily["trip_date"].min() - pd.Timedelta(hours=12),
+        x1=FIRST_FULL_DAY - pd.Timedelta(hours=12),
+        fillcolor="gray",
+        opacity=0.15,
+        line_width=0,
+        annotation_text="Partial data",
+        annotation_position="top left",
+    )
+    fig.update_yaxes(tickformat=",")
+    chart(fig, 320)
 
-    col_a, col_b = st.columns(2)
-    with col_a:
-        st.subheader("Top 10 Corridors by Trips")
-        top10 = corridors.head(10)
-        fig2 = px.bar(
-            top10,
-            x="total_trips",
-            y="label",
-            orientation="h",
-            labels={"total_trips": "Trips", "label": "Corridor"},
-        )
-        fig2.update_layout(
-            margin=dict(l=0, r=0, t=20, b=0),
-            height=350,
-            yaxis={"type": "category", "autorange": "reversed"},
-        )
-        st.plotly_chart(fig2)
-
-    with col_b:
-        st.subheader("Completion Rate Distribution")
-        fig3 = px.histogram(
-            corridors,
-            x="completion_rate_pct",
-            nbins=20,
-            labels={"completion_rate_pct": "Completion Rate (%)"},
-        )
-        fig3.update_layout(margin=dict(l=0, r=0, t=20, b=0), height=350)
-        st.plotly_chart(fig3)
+    st.subheader("Top 10 corridors by trips")
+    fig = px.bar(
+        corridors.head(10),
+        x="total_trips",
+        y="label",
+        orientation="h",
+        labels={"total_trips": "Trips", "label": "Corridor"},
+    )
+    fig.update_yaxes(type="category", autorange="reversed", title=None)
+    fig.update_xaxes(tickformat=",")
+    chart(fig, 400)
+    completion = corridors["completion_rate_pct"]
+    st.caption(
+        f"Every corridor records a tap-out on {completion.min():.0f}–{completion.max():.0f}% of trips."
+    )
 
 # ── Tab 2: Corridors ──────────────────────────────────────────────────────────
 with tab2:
-    st.subheader("Corridor Statistics")
+    col_a, col_b = st.columns(2)
+    with col_a:
+        st.subheader("Who pays")
+        tier = corridors["fare_idr"].map(FARE_TIERS).fillna("Not recorded").rename("Fare")
+        pays = corridors.groupby(tier)[["total_trips", "total_revenue"]].sum(min_count=1)
+        pays = (pays / pays.sum()).reindex([*FARE_TIERS.values(), "Not recorded"])
+        pays.columns = ["Share of trips", "Share of revenue"]
+        fig = px.bar(pays, barmode="group")
+        fig.update_traces(hovertemplate="%{x}: %{y:.1%}")
+        fig.update_yaxes(tickformat=".0%", title=None)
+        chart(fig, 400)
 
-    col_c, col_d = st.columns(2)
-    with col_c:
-        fig4 = px.scatter(
-            corridors,
-            x="avg_distance_km",
-            y="avg_duration_min",
-            size="total_trips",
-            color="completion_rate_pct",
-            hover_data=["corridor_id", "corridor_name"],
-            labels={
-                "avg_distance_km": "Avg Distance (km)",
-                "avg_duration_min": "Avg Duration (min)",
-                "completion_rate_pct": "Completion %",
-            },
-            title="Distance vs Duration (bubble = trip volume)",
-        )
-        fig4.update_layout(margin=dict(l=0, r=0, t=40, b=0), height=400)
-        st.plotly_chart(fig4)
-
-    with col_d:
-        fig5 = px.bar(
+    with col_b:
+        st.subheader("Top 15 corridors by revenue")
+        fig = px.bar(
             corridors.nlargest(15, "total_revenue"),
             x="corridor_id",
             y="total_revenue",
             hover_name="corridor_name",
             labels={"corridor_id": "Corridor", "total_revenue": "Revenue"},
-            title="Top 15 Corridors by Revenue",
         )
-        fig5.update_layout(
-            margin=dict(l=0, r=0, t=40, b=0),
-            height=400,
-            xaxis={"type": "category"},
-            yaxis={"tickprefix": "Rp ", "tickformat": "~s"},
-        )
-        st.plotly_chart(fig5)
+        fig.update_xaxes(type="category")
+        fig.update_yaxes(tickprefix="Rp ", tickformat="~s", hoverformat=",.0f", title=None)
+        chart(fig, 400)
 
+    st.subheader("All corridors")
     st.dataframe(
-        corridors[
-            [
-                "corridor_id", "corridor_name", "total_trips", "complete_trips",
-                "completion_rate_pct", "unique_riders", "avg_distance_km", "avg_duration_min",
-            ]
-        ].rename(columns={
+        corridors,
+        column_order=[
+            "corridor_id", "corridor_name", "fare_idr", "total_trips", "completion_rate_pct",
+            "unique_riders", "avg_distance_km", "avg_duration_min", "total_revenue",
+        ],
+        column_config={
             "corridor_id": "ID",
             "corridor_name": "Name",
-            "total_trips": "Trips",
-            "complete_trips": "Complete",
-            "completion_rate_pct": "Completion %",
-            "unique_riders": "Unique Riders",
-            "avg_distance_km": "Avg Dist (km)",
-            "avg_duration_min": "Avg Dur (min)",
-        }),
+            "fare_idr": st.column_config.NumberColumn("Fare (Rp)", format="localized"),
+            "total_trips": st.column_config.NumberColumn("Trips", format="localized"),
+            "completion_rate_pct": st.column_config.NumberColumn("Completion %", format="%.1f"),
+            "unique_riders": st.column_config.NumberColumn("Riders", format="localized"),
+            "avg_distance_km": st.column_config.NumberColumn("Avg km", format="%.1f"),
+            "avg_duration_min": st.column_config.NumberColumn("Avg min", format="%.1f"),
+            "total_revenue": st.column_config.NumberColumn("Revenue (Rp)", format="localized"),
+        },
         hide_index=True,
     )
 
 # ── Tab 3: Stop Performance ───────────────────────────────────────────────────
 with tab3:
-    st.subheader("Stop Performance Map")
-
-    top_n = st.slider("Show top N stops by score", 50, len(stops), 200, step=50)
-    plot_stops = stops.head(top_n)
-
-    fig6 = px.scatter_map(
-        plot_stops,
+    st.subheader("Where riders board")
+    fig = px.scatter_map(
+        stops,
         lat="lat",
         lon="lon",
         size="total_boardings",
-        color="performance_score",
+        color="corridors_served",
         hover_name="stop_name",
-        hover_data={"lat": False, "lon": False, "total_boardings": True, "performance_score": True},
+        hover_data={"lat": False, "lon": False},
+        labels={"total_boardings": "Boardings", "corridors_served": "Corridors served"},
+        # The Carto basemap stays light in both themes; the theme's ramp would fade its low or high end into it
+        color_continuous_scale=["#60b4ff", "#004280"],
         zoom=10,
         center={"lat": -6.21, "lon": 106.85},
-        height=500,
         map_style="carto-positron",
     )
-    fig6.update_layout(margin=dict(l=0, r=0, t=0, b=0))
-    st.plotly_chart(fig6)
+    chart(fig, 520)
 
-    col_e, col_f = st.columns(2)
-    with col_e:
-        st.subheader("Top 20 Stops by Score")
+    busiest = stops.head(20)
+    col_a, col_b = st.columns(2)
+    with col_a:
+        st.subheader("Interchanges draw riders")
+        by_corridors = stops.groupby("corridors_served")["total_boardings"].agg(["mean", "size"])
+        fig = px.bar(
+            by_corridors,
+            y="mean",
+            hover_data={"size": True},
+            labels={
+                "corridors_served": "Corridors served",
+                "mean": "Average boardings",
+                "size": "Stops",
+            },
+        )
+        fig.update_xaxes(dtick=1)
+        fig.update_yaxes(hoverformat=",.0f")
+        chart(fig, table_height(len(busiest)))
+
+    with col_b:
+        st.subheader("Busiest stops")
         st.dataframe(
-            stops.head(20)[["stop_id", "stop_name", "total_boardings", "performance_score"]].rename(
-                columns={
-                    "stop_id": "ID",
-                    "stop_name": "Name",
-                    "total_boardings": "Boardings",
-                    "performance_score": "Score",
-                }
-            ),
+            busiest,
+            column_order=["stop_name", "total_boardings", "corridors_served"],
+            column_config={
+                "stop_name": "Stop",
+                "total_boardings": st.column_config.NumberColumn("Boardings", format="localized"),
+                "corridors_served": "Corridors served",
+            },
             hide_index=True,
+            height=table_height(len(busiest)),
         )
-    with col_f:
-        fig7 = px.histogram(
-            stops,
-            x="performance_score",
-            nbins=25,
-            labels={"performance_score": "Performance Score"},
-            title="Score Distribution",
-        )
-        fig7.update_layout(margin=dict(l=0, r=0, t=40, b=0), height=350)
-        st.plotly_chart(fig7)
 
 # ── Tab 4: Surge Analysis ─────────────────────────────────────────────────────
 with tab4:
-    st.subheader("Demand Surge Heatmap")
-
     names = dict(zip(corridors["corridor_id"], corridors["label"]))
     selected = st.selectbox(
         "Corridor",
         [ALL_CORRIDORS, *sorted(surge["corridor_id"].unique())],
         format_func=lambda c: names.get(c, c),
+        width=420,
     )
     slots = surge if selected == ALL_CORRIDORS else surge[surge["corridor_id"] == selected]
     trips = (
@@ -232,45 +241,43 @@ with tab4:
     # Same baseline as mart_surge_analysis: the mean over every day-hour slot, empty ones included
     demand = trips / trips.to_numpy().mean()
 
-    fig8 = go.Figure(
+    st.subheader("Demand by day and hour")
+    fig = go.Figure(
         go.Heatmap(
             z=demand.to_numpy(),
             x=demand.columns,
             y=demand.index,
-            colorbar=dict(title="Demand Index"),
-            hovertemplate="Day: %{y}<br>Hour: %{x}<br>Index: %{z:.2f}<extra></extra>",
+            colorbar_title_text="Demand index",
+            hovertemplate="%{y} %{x}<br>Demand index %{z:.2f}<extra></extra>",
         )
     )
-    fig8.update_layout(
-        xaxis_title="Hour of Day",
-        yaxis_title="Day of Week",
-        yaxis_autorange="reversed",
-        margin=dict(l=0, r=0, t=20, b=0),
-        height=350,
-    )
-    st.plotly_chart(fig8)
+    fig.update_yaxes(autorange="reversed")
+    chart(fig, 360)
 
-    col_g, col_h = st.columns(2)
-    with col_g:
+    # Wider chart column so all 17 hour labels fit unrotated
+    col_a, col_b = st.columns([3, 2])
+    with col_a:
+        st.subheader("Trips by hour")
+        hourly = trips.sum()
+        fig = px.bar(x=hourly.index, y=hourly.to_numpy(), labels={"x": "Hour", "y": "Trips"})
+        fig.update_xaxes(tickangle=0)
+        fig.update_yaxes(tickformat=",")
+        chart(fig, table_height(10))
+
+    with col_b:
+        st.subheader("Top 10 peak slots")
         peak = (
             pd.DataFrame({"Trips": trips.stack(), "Demand index": demand.stack()})
             .rename_axis(["Day", "Hour"])
             .nlargest(10, "Trips")
             .reset_index()
         )
-        st.subheader("Top 10 Peak Slots")
-        st.dataframe(peak, hide_index=True)
-
-    with col_h:
-        hourly = trips.sum()
-        fig9 = px.bar(
-            x=hourly.index,
-            y=hourly.to_numpy(),
-            labels={"x": "Hour", "y": "Trips"},
-            title="Trips by Hour",
+        st.dataframe(
+            peak,
+            column_config={
+                "Trips": st.column_config.NumberColumn(format="localized"),
+                "Demand index": st.column_config.NumberColumn(format="%.2f"),
+            },
+            hide_index=True,
+            height=table_height(10),
         )
-        fig9.update_layout(
-            margin=dict(l=0, r=0, t=40, b=0),
-            height=300,
-        )
-        st.plotly_chart(fig9)
