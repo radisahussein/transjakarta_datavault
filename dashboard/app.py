@@ -74,7 +74,7 @@ with tab1:
         color_discrete_sequence=["#0099FF"],
     )
     fig.update_layout(margin=dict(l=0, r=0, t=20, b=0), height=300)
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig)
 
     col_a, col_b = st.columns(2)
     with col_a:
@@ -96,7 +96,7 @@ with tab1:
             height=350,
             yaxis={"type": "category", "autorange": "reversed"},
         )
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2)
 
     with col_b:
         st.subheader("Completion Rate Distribution")
@@ -108,7 +108,7 @@ with tab1:
             color_discrete_sequence=["#0099FF"],
         )
         fig3.update_layout(margin=dict(l=0, r=0, t=20, b=0), height=350)
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3)
 
 # ── Tab 2: Corridors ──────────────────────────────────────────────────────────
 with tab2:
@@ -132,7 +132,7 @@ with tab2:
             title="Distance vs Duration (bubble = trip volume)",
         )
         fig4.update_layout(margin=dict(l=0, r=0, t=40, b=0), height=400)
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4)
 
     with col_d:
         fig5 = px.bar(
@@ -153,7 +153,7 @@ with tab2:
             xaxis={"type": "category"},
             yaxis={"tickprefix": "Rp ", "tickformat": "~s"},
         )
-        st.plotly_chart(fig5, use_container_width=True)
+        st.plotly_chart(fig5)
 
     st.dataframe(
         corridors[
@@ -171,7 +171,6 @@ with tab2:
             "avg_distance_km": "Avg Dist (km)",
             "avg_duration_min": "Avg Dur (min)",
         }),
-        use_container_width=True,
         hide_index=True,
     )
 
@@ -182,7 +181,7 @@ with tab3:
     top_n = st.slider("Show top N stops by score", 50, len(stops), 200, step=50)
     plot_stops = stops.head(top_n)
 
-    fig6 = px.scatter_mapbox(
+    fig6 = px.scatter_map(
         plot_stops,
         lat="lat",
         lon="lon",
@@ -194,10 +193,10 @@ with tab3:
         zoom=10,
         center={"lat": -6.21, "lon": 106.85},
         height=500,
-        mapbox_style="carto-positron",
+        map_style="carto-positron",
     )
     fig6.update_layout(margin=dict(l=0, r=0, t=0, b=0))
-    st.plotly_chart(fig6, use_container_width=True)
+    st.plotly_chart(fig6)
 
     col_e, col_f = st.columns(2)
     with col_e:
@@ -211,7 +210,6 @@ with tab3:
                     "performance_score": "Score",
                 }
             ),
-            use_container_width=True,
             hide_index=True,
         )
     with col_f:
@@ -224,7 +222,7 @@ with tab3:
             title="Score Distribution",
         )
         fig7.update_layout(margin=dict(l=0, r=0, t=40, b=0), height=350)
-        st.plotly_chart(fig7, use_container_width=True)
+        st.plotly_chart(fig7)
 
 # ── Tab 4: Surge Analysis ─────────────────────────────────────────────────────
 with tab4:
@@ -264,7 +262,7 @@ with tab4:
         margin=dict(l=0, r=0, t=20, b=0),
         height=350,
     )
-    st.plotly_chart(fig8, use_container_width=True)
+    st.plotly_chart(fig8)
 
     col_g, col_h = st.columns(2)
     with col_g:
@@ -275,7 +273,7 @@ with tab4:
             .reset_index()
         )
         st.subheader("Top 10 Peak Slots")
-        st.dataframe(peak, use_container_width=True, hide_index=True)
+        st.dataframe(peak, hide_index=True)
 
     with col_h:
         hourly = trips.sum()
@@ -293,4 +291,4 @@ with tab4:
             margin=dict(l=0, r=0, t=40, b=0),
             height=300,
         )
-        st.plotly_chart(fig9, use_container_width=True)
+        st.plotly_chart(fig9)
