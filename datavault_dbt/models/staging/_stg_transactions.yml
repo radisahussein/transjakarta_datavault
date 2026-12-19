@@ -5,7 +5,7 @@ models:
     description: >
       Cleaned TransJakarta tap-in/tap-out records. Filters null corridorID rows (~6,980).
       Retains incomplete trips (has_tap_out=false) for ridership counting.
-      payAmount may be null for free/transfer trips.
+      pay_amount: 0 means a free trip; null means no fare was recorded (5 corridors, 3,602 trips).
 
     columns:
       - name: transaction_id
@@ -36,7 +36,6 @@ models:
               arguments:
                 min_value: 1920
                 max_value: 2020
-
 
       - name: direction
         data_tests:

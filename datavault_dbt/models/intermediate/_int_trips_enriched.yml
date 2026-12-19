@@ -4,7 +4,7 @@ models:
   - name: int_trips_enriched
     description: >
       Enriched transaction records with derived temporal features, Haversine distance,
-      and trip duration. Inherits all rows from stg_transactions (~182,520).
+      and trip duration in minutes. One row per transaction (182,520); corridor names come from stg_corridors.
 
     columns:
       - name: transaction_id

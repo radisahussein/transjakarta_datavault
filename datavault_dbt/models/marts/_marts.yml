@@ -1,20 +1,37 @@
 version: 2
 
 models:
+  - name: mart_kpis
+    description: "One row of April 2023 headline totals across all trips."
+    columns:
+      - name: total_trips
+        description: "Number of tap-in records (trips), including those without a tap-out."
+      - name: unique_riders
+        description: "Distinct payment cards across the whole period."
+      - name: total_revenue
+        description: "Sum of fares paid, in IDR."
+      - name: active_corridors
+        description: "Corridors with at least one trip."
+
   - name: mart_daily_ridership
-    description: "Daily trip count and revenue aggregated by corridor and date."
+    description: "Trips and revenue per corridor per day. Grain: trip_date x corridor_id."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [trip_date, corridor_id]
     columns:
       - name: trip_date
+        description: "Calendar date of the tap-in."
         data_tests:
           - not_null
       - name: corridor_id
+        description: "Corridor code, e.g. 1 or JAK.88."
         data_tests:
           - not_null
+      - name: total_trips
+        description: "Tap-in records on that corridor and day."
       - name: total_revenue
+        description: "Sum of fares paid in IDR; null when no fare was recorded."
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
@@ -22,40 +39,76 @@ models:
                 max_value: 50000000
 
   - name: mart_corridor_stats
-    description: "Per-corridor aggregate statistics for April 2023."
+    description: "Per-corridor totals for April 2023. Grain: one row per corridor."
     columns:
       - name: corridor_id
+        description: "Corridor code, e.g. 1 or JAK.88."
         data_tests:
           - not_null
           - unique
+      - name: corridor_name
+        description: "Corridor name, e.g. Blok M - Kota."
+      - name: fare_idr
+        description: "Flat fare in IDR; 0 = free, null = no fare recorded."
+      - name: total_trips
+        description: "Tap-in records on the corridor."
+      - name: complete_trips
+        description: "Trips with a tap-out time."
+      - name: completion_rate_pct
+        description: "Percent of trips with a tap-out time."
+      - name: unique_riders
+        description: "Distinct cards on this corridor in April; do not sum across corridors."
+      - name: total_revenue
+        description: "Sum of fares paid in IDR."
+      - name: avg_distance_km
+        description: "Mean straight-line (Haversine) distance in km between tap-in and tap-out stops."
+      - name: avg_duration_min
+        description: "Mean minutes between tap-in and tap-out."
 
   - name: mart_stop_performance
     description: >
-      Stop-level boardings and corridors served.
-      Only stops with at least one boarding with non-null stop_id are included.
+      Boardings per tap-in stop in April 2023. Grain: one row per stop.
+      Trips with no resolvable tap-in stop id are excluded.
     columns:
       - name: stop_id
+        description: "Stop code."
         data_tests:
           - not_null
           - unique
+      - name: stop_name
+        description: "Stop name."
+      - name: lat
+        description: "Latitude in degrees."
+      - name: lon
+        description: "Longitude in degrees."
+      - name: total_boardings
+        description: "Tap-ins at the stop."
+      - name: corridors_served
+        description: "Distinct corridors with a tap-in at the stop."
 
   - name: mart_surge_analysis
-    description: "Trip demand by hour-of-day × day-of-week × corridor, with demand_index relative to corridor hourly average."
+    description: "Trips per corridor, weekday and hour with a demand index. Grain: corridor_id x day_of_week x hour_of_day; slots with no trips are absent."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [corridor_id, day_of_week, hour_of_day]
     columns:
       - name: corridor_id
-        data_tests:
-          - not_null
-      - name: hour_of_day
+        description: "Corridor code, e.g. 1 or JAK.88."
         data_tests:
           - not_null
       - name: day_of_week
+        description: "ISO weekday, 1 = Monday to 7 = Sunday."
         data_tests:
           - not_null
+      - name: hour_of_day
+        description: "Hour of tap-in, 0-23."
+        data_tests:
+          - not_null
+      - name: trip_count
+        description: "Tap-ins in the slot across April."
       - name: demand_index
+        description: "Slot trips divided by the corridor's average trips per operating slot; 1.0 = average."
         data_tests:
           - not_null
           - dbt_utils.accepted_range:
