@@ -71,7 +71,6 @@ with tab1:
         x="trip_date",
         y="total_trips",
         labels={"trip_date": "Date", "total_trips": "Trips"},
-        color_discrete_sequence=["#0099FF"],
     )
     fig.update_layout(margin=dict(l=0, r=0, t=20, b=0), height=300)
     st.plotly_chart(fig)
@@ -86,12 +85,8 @@ with tab1:
             y="label",
             orientation="h",
             labels={"total_trips": "Trips", "label": "Corridor"},
-            color="total_trips",
-            color_continuous_scale="Blues",
         )
         fig2.update_layout(
-            showlegend=False,
-            coloraxis_showscale=False,
             margin=dict(l=0, r=0, t=20, b=0),
             height=350,
             yaxis={"type": "category", "autorange": "reversed"},
@@ -105,7 +100,6 @@ with tab1:
             x="completion_rate_pct",
             nbins=20,
             labels={"completion_rate_pct": "Completion Rate (%)"},
-            color_discrete_sequence=["#0099FF"],
         )
         fig3.update_layout(margin=dict(l=0, r=0, t=20, b=0), height=350)
         st.plotly_chart(fig3)
@@ -128,7 +122,6 @@ with tab2:
                 "avg_duration_min": "Avg Duration (min)",
                 "completion_rate_pct": "Completion %",
             },
-            color_continuous_scale="Blues",
             title="Distance vs Duration (bubble = trip volume)",
         )
         fig4.update_layout(margin=dict(l=0, r=0, t=40, b=0), height=400)
@@ -141,13 +134,9 @@ with tab2:
             y="total_revenue",
             hover_name="corridor_name",
             labels={"corridor_id": "Corridor", "total_revenue": "Revenue"},
-            color="total_revenue",
-            color_continuous_scale="Blues",
             title="Top 15 Corridors by Revenue",
         )
         fig5.update_layout(
-            showlegend=False,
-            coloraxis_showscale=False,
             margin=dict(l=0, r=0, t=40, b=0),
             height=400,
             xaxis={"type": "category"},
@@ -189,7 +178,6 @@ with tab3:
         color="performance_score",
         hover_name="stop_name",
         hover_data={"lat": False, "lon": False, "total_boardings": True, "performance_score": True},
-        color_continuous_scale="Blues",
         zoom=10,
         center={"lat": -6.21, "lon": 106.85},
         height=500,
@@ -218,7 +206,6 @@ with tab3:
             x="performance_score",
             nbins=25,
             labels={"performance_score": "Performance Score"},
-            color_discrete_sequence=["#0099FF"],
             title="Score Distribution",
         )
         fig7.update_layout(margin=dict(l=0, r=0, t=40, b=0), height=350)
@@ -250,7 +237,6 @@ with tab4:
             z=demand.to_numpy(),
             x=demand.columns,
             y=demand.index,
-            colorscale="Blues",
             colorbar=dict(title="Demand Index"),
             hovertemplate="Day: %{y}<br>Hour: %{x}<br>Index: %{z:.2f}<extra></extra>",
         )
@@ -281,13 +267,9 @@ with tab4:
             x=hourly.index,
             y=hourly.to_numpy(),
             labels={"x": "Hour", "y": "Trips"},
-            color=hourly.to_numpy(),
-            color_continuous_scale="Blues",
             title="Trips by Hour",
         )
         fig9.update_layout(
-            showlegend=False,
-            coloraxis_showscale=False,
             margin=dict(l=0, r=0, t=40, b=0),
             height=300,
         )
