@@ -10,68 +10,73 @@ models:
     columns:
       - name: transaction_id
         description: "Original transID — unique per transaction"
-        tests:
+        data_tests:
           - not_null
           - unique
 
       - name: card_bank
         description: "Lowercased card-issuing bank"
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
-              values: ['dki', 'emoney', 'brizzi', 'bni', 'online', 'flazz']
+              arguments:
+                values: ['dki', 'emoney', 'brizzi', 'bni', 'online', 'flazz']
 
       - name: card_sex
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
-              values: ['F', 'M']
+              arguments:
+                values: ['F', 'M']
 
       - name: birth_year
-        tests:
+        data_tests:
           - not_null
-          - dbt_expectations.expect_column_values_to_be_between:
-              min_value: 1920
-              max_value: 2020
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1920
+                max_value: 2020
 
       - name: age_years
-        tests:
+        data_tests:
           - not_null
-          - dbt_expectations.expect_column_values_to_be_between:
-              min_value: 3
-              max_value: 103
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 3
+                max_value: 103
 
       - name: corridor_id
-        tests:
+        data_tests:
           - not_null
 
       - name: direction
-        tests:
+        data_tests:
           - not_null
           - accepted_values:
-              values: [0, 1]
+              arguments:
+                values: [0, 1]
 
       - name: tap_in_stop_id
         description: >
           Stop ID for tap-in location. ~6,989 rows have null stop_id but valid
           stop_name — upstream data quality issue. Rows retained for ridership counting;
           they will not join to stg_stops in the intermediate layer.
-        tests:
+        data_tests:
           - not_null:
               config:
                 severity: warn
 
       - name: tap_in_time
-        tests:
+        data_tests:
           - not_null
 
       - name: pay_amount
-        tests:
-          - dbt_expectations.expect_column_values_to_be_between:
-              min_value: 0
-              max_value: 20000
-              row_condition: "pay_amount IS NOT NULL"
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 20000
 
       - name: has_tap_out
-        tests:
+        data_tests:
           - not_null

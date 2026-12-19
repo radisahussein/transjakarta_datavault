@@ -45,7 +45,7 @@ datavault/
 | Package mgr | uv | latest |
 | Data source | NYC TLC Parquet (S3 public) | Jan–Mar 2024 |
 | Transform | dbt-core + dbt-duckdb | dbt-core 1.8.x, dbt-duckdb 1.8.x |
-| dbt packages | dbt-utils 1.x, dbt-expectations 0.10.x | via packages.yml |
+| dbt packages | dbt-utils 1.x | via packages.yml |
 | Storage | DuckDB | 1.1.x |
 | Charts | plotly | 5.x |
 | Dashboard | Streamlit | 1.39.x |

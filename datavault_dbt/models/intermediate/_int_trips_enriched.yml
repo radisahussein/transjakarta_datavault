@@ -9,44 +9,46 @@ models:
 
     columns:
       - name: transaction_id
-        tests:
+        data_tests:
           - not_null
           - unique
 
       - name: hour_of_day
-        tests:
+        data_tests:
           - not_null
-          - dbt_expectations.expect_column_values_to_be_between:
-              min_value: 0
-              max_value: 23
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 23
 
       - name: day_of_week
-        tests:
+        data_tests:
           - not_null
-          - dbt_expectations.expect_column_values_to_be_between:
-              min_value: 1
-              max_value: 7
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 7
 
       - name: trip_date
-        tests:
+        data_tests:
           - not_null
 
       - name: duration_min
         description: "Non-null only for complete trips. Validated positive when present."
-        tests:
-          - dbt_expectations.expect_column_values_to_be_between:
-              min_value: 0
-              max_value: 300
-              row_condition: "duration_min IS NOT NULL"
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 300
 
       - name: distance_km
         description: "Non-null only for is_complete_trip=true rows with geo data."
-        tests:
-          - dbt_expectations.expect_column_values_to_be_between:
-              min_value: 0
-              max_value: 100
-              row_condition: "distance_km IS NOT NULL"
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
 
       - name: is_complete_trip
-        tests:
+        data_tests:
           - not_null
