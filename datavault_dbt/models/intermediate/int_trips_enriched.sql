@@ -8,11 +8,10 @@ stops AS (
 
 joined AS (
     SELECT
-        t.*,
-        s.lat AS tap_in_stop_lat,
-        s.lon AS tap_in_stop_lon
+        t.* EXCLUDE (tap_in_stop_id),
+        COALESCE(t.tap_in_stop_id, s.stop_id) AS tap_in_stop_id
     FROM trips t
-    LEFT JOIN stops s ON t.tap_in_stop_id = s.stop_id
+    LEFT JOIN stops s ON t.tap_in_lat = s.lat AND t.tap_in_lon = s.lon
 ),
 
 enriched AS (

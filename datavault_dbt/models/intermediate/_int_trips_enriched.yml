@@ -12,6 +12,15 @@ models:
           - not_null
           - unique
 
+      - name: tap_in_stop_id
+        description: >
+          Stop ID for tap-in. Taken from the raw record, else looked up in stg_stops by
+          tap-in coordinates. A few rows have neither and stay null; they are kept for ridership counts.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
       - name: hour_of_day
         data_tests:
           - not_null
