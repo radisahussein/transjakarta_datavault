@@ -13,3 +13,4 @@ datavault_dbt/logs/
 
 # macOS
 .DS_Store
+.user.yml
