@@ -3,6 +3,10 @@ version: 2
 models:
   - name: mart_daily_ridership
     description: "Daily trip count and revenue aggregated by corridor and date."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [trip_date, corridor_id]
     columns:
       - name: trip_date
         data_tests:
@@ -64,6 +68,10 @@ models:
 
   - name: mart_surge_analysis
     description: "Trip demand by hour-of-day × day-of-week × corridor, with demand_index relative to corridor hourly average."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [corridor_id, day_of_week, hour_of_day]
     columns:
       - name: corridor_id
         data_tests:
