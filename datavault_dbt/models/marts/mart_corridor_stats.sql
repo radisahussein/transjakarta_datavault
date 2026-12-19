@@ -5,12 +5,12 @@ WITH trips AS (
 SELECT
     corridor_id,
     corridor_name,
+    MAX(pay_amount)                                         AS fare_idr,
     COUNT(*)                                                AS total_trips,
     COUNT(*) FILTER (WHERE has_tap_out)                AS complete_trips,
     ROUND(
         100.0 * COUNT(*) FILTER (WHERE has_tap_out)
         / NULLIF(COUNT(*), 0), 2)                           AS completion_rate_pct,
-    COUNT(DISTINCT trip_date)                               AS active_days,
     COUNT(DISTINCT card_id)                                 AS unique_riders,
     SUM(pay_amount)                                         AS total_revenue,
     ROUND(AVG(distance_km) FILTER (WHERE distance_km IS NOT NULL), 3) AS avg_distance_km,
