@@ -34,6 +34,7 @@ st.set_page_config(
 st.title("TransJakarta BRT — April 2023")
 st.caption("dbt + DuckDB analytics pipeline · datavault portfolio project")
 
+kpis = query("SELECT * FROM main_marts.mart_kpis").iloc[0]
 daily = query("SELECT * FROM main_marts.mart_daily_ridership ORDER BY trip_date, corridor_id")
 corridors = query("SELECT * FROM main_marts.mart_corridor_stats ORDER BY total_trips DESC")
 stops = query("SELECT * FROM main_marts.mart_stop_performance ORDER BY total_boardings DESC")
@@ -41,10 +42,10 @@ surge = query("SELECT * FROM main_marts.mart_surge_analysis")
 
 # ── KPI row ──────────────────────────────────────────────────────────────────
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("Total Trips", f"{daily['total_trips'].sum():,}")
-k2.metric("Total Revenue", fmt_idr(daily["total_revenue"].sum()))
-k3.metric("Active Corridors", f"{len(corridors):,}")
-k4.metric("Unique Riders", f"{daily['unique_riders'].sum():,}")
+k1.metric("Trips", f"{kpis['total_trips']:,.0f}")
+k2.metric("Unique riders", f"{kpis['unique_riders']:,.0f}")
+k3.metric("Revenue", fmt_idr(kpis["total_revenue"]))
+k4.metric("Corridors", f"{kpis['active_corridors']:,.0f}")
 
 st.divider()
 
