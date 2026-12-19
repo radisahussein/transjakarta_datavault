@@ -44,13 +44,18 @@ def table_height(rows):
 
 
 st.set_page_config(
-    page_title="TransJakarta Analytics",
-    page_icon="🚌",
+    page_title="TransJakarta ridership",
+    page_icon=":material/directions_bus:",
     layout="wide",
 )
 
-st.title("TransJakarta BRT — April 2023")
-st.caption("dbt + DuckDB analytics pipeline · datavault portfolio project")
+st.title("TransJakarta ridership, April 2023")
+st.caption(
+    "Simulated tap-in and tap-out records on TransJakarta's real routes and stops, "
+    "modelled with dbt and DuckDB. "
+    "[Source code](https://github.com/radisahussein/transjakarta_datavault) · "
+    "[dbt docs and lineage](https://radisahussein.github.io/transjakarta_datavault/)"
+)
 
 kpis = query("SELECT * FROM main_marts.mart_kpis").iloc[0]
 daily = query("""
@@ -67,22 +72,33 @@ corridors["label"] = corridors["corridor_id"] + " · " + corridors["corridor_nam
 stops = query("SELECT * FROM main_marts.mart_stop_performance ORDER BY total_boardings DESC")
 surge = query("SELECT * FROM main_marts.mart_surge_analysis")
 
-# ── KPI row ──────────────────────────────────────────────────────────────────
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Trips", f"{kpis['total_trips']:,.0f}")
 k2.metric("Unique riders", f"{kpis['unique_riders']:,.0f}")
 k3.metric("Revenue", fmt_idr(kpis["total_revenue"]))
 k4.metric("Corridors", f"{kpis['active_corridors']:,.0f}")
 
-st.divider()
+with st.expander("About the data"):
+    st.markdown(
+        """
+Source: [Transjakarta - Public Transportation Transaction](https://www.kaggle.com/datasets/dikisahkan/transjakarta-transportation-transaction)
+on Kaggle (CC0), April 1–30, 2023. Its routes and stops come from TransJakarta's public GTFS feed;
+the trips were generated with Python's Faker library, so read the patterns as a demonstration
+of the pipeline, not as real travel.
 
-# ── Tab layout ────────────────────────────────────────────────────────────────
-tab1, tab2, tab3, tab4 = st.tabs(
-    ["Daily Ridership", "Corridors", "Stop Performance", "Surge Analysis"]
+- 6,980 of 189,500 raw rows have no corridor ID and are dropped.
+- Trips without a tap-out time count as incomplete.
+- Fares are flat per corridor: free, Rp 3,500 or Rp 20,000. 5 corridors (3,602 trips) have no fare recorded.
+- April 1 and 2 are partial days, with 48 and 57 trips.
+- 28 trips have no tap-in stop ID even after matching stop coordinates, so the Stops tab leaves them out.
+"""
+    )
+
+ridership_tab, fares_tab, stops_tab, peaks_tab = st.tabs(
+    ["Ridership", "Fares and corridors", "Stops", "Peak hours"]
 )
 
-# ── Tab 1: Daily Ridership ────────────────────────────────────────────────────
-with tab1:
+with ridership_tab:
     st.subheader("Daily trips")
     fig = px.bar(
         daily,
@@ -103,6 +119,11 @@ with tab1:
     )
     fig.update_yaxes(tickformat=",")
     chart(fig, 320)
+    full_days = daily[daily["trip_date"] >= FIRST_FULL_DAY].groupby("day_type")["total_trips"].mean()
+    st.caption(
+        f"Weekdays average {full_days['Weekday']:,.0f} trips and weekends {full_days['Weekend']:,.0f}, "
+        f"counting full days from {FIRST_FULL_DAY:%B} {FIRST_FULL_DAY.day}."
+    )
 
     st.subheader("Top 10 corridors by trips")
     fig = px.bar(
@@ -120,8 +141,7 @@ with tab1:
         f"Every corridor records a tap-out on {completion.min():.0f}–{completion.max():.0f}% of trips."
     )
 
-# ── Tab 2: Corridors ──────────────────────────────────────────────────────────
-with tab2:
+with fares_tab:
     col_a, col_b = st.columns(2)
     with col_a:
         st.subheader("Who pays")
@@ -133,6 +153,11 @@ with tab2:
         fig.update_traces(hovertemplate="%{x}: %{y:.1%}")
         fig.update_yaxes(tickformat=".0%", title=None)
         chart(fig, 400)
+        st.caption(
+            f"{pays.loc['Free', 'Share of trips']:.0%} of trips are free; "
+            f"Rp 20,000 routes carry {pays.loc['Rp 20,000', 'Share of trips']:.1%} of trips "
+            f"and {pays.loc['Rp 20,000', 'Share of revenue']:.1%} of revenue."
+        )
 
     with col_b:
         st.subheader("Top 15 corridors by revenue")
@@ -168,8 +193,7 @@ with tab2:
         hide_index=True,
     )
 
-# ── Tab 3: Stop Performance ───────────────────────────────────────────────────
-with tab3:
+with stops_tab:
     st.subheader("Where riders board")
     fig = px.scatter_map(
         stops,
@@ -187,6 +211,10 @@ with tab3:
         map_style="carto-positron",
     )
     chart(fig, 520)
+    st.caption(
+        f"Each circle is one of {len(stops):,} stops, sized by boardings "
+        "and coloured by how many corridors serve it."
+    )
 
     busiest = stops.head(20)
     col_a, col_b = st.columns(2)
@@ -206,6 +234,11 @@ with tab3:
         fig.update_xaxes(dtick=1)
         fig.update_yaxes(hoverformat=",.0f")
         chart(fig, table_height(len(busiest)))
+        avg = by_corridors["mean"]
+        st.caption(
+            f"Stops served by {avg.idxmax()} corridors average {avg.max():,.0f} boardings, "
+            f"{avg.max() / avg.loc[1]:.0f} times a stop on a single corridor."
+        )
 
     with col_b:
         st.subheader("Busiest stops")
@@ -221,8 +254,7 @@ with tab3:
             height=table_height(len(busiest)),
         )
 
-# ── Tab 4: Surge Analysis ─────────────────────────────────────────────────────
-with tab4:
+with peaks_tab:
     names = dict(zip(corridors["corridor_id"], corridors["label"]))
     selected = st.selectbox(
         "Corridor",
@@ -253,6 +285,7 @@ with tab4:
     )
     fig.update_yaxes(autorange="reversed")
     chart(fig, 360)
+    st.caption("A demand index of 1.0 is an average operating hour for this selection; 2.0 is twice as busy.")
 
     # Wider chart column so all 17 hour labels fit unrotated
     col_a, col_b = st.columns([3, 2])
@@ -263,6 +296,11 @@ with tab4:
         fig.update_xaxes(tickangle=0)
         fig.update_yaxes(tickformat=",")
         chart(fig, table_height(10))
+        busiest_hours = hourly.nlargest(2)
+        st.caption(
+            f"{' and '.join(sorted(busiest_hours.index))} carry "
+            f"{busiest_hours.sum() / hourly.sum():.1%} of trips."
+        )
 
     with col_b:
         st.subheader("Top 10 peak slots")
