@@ -52,12 +52,11 @@ def test_int_trips_enriched_duration_positive(con):
     assert bad == 0
 
 
-def test_int_trips_enriched_complete_trips_subset(con):
-    complete = con.execute(
-        "SELECT COUNT(*) FROM main_intermediate.int_trips_enriched WHERE is_complete_trip"
+def test_int_trips_enriched_tap_out_count(con):
+    n = con.execute(
+        "SELECT COUNT(*) FROM main_intermediate.int_trips_enriched WHERE has_tap_out"
     ).fetchone()[0]
-    total = con.execute("SELECT COUNT(*) FROM main_intermediate.int_trips_enriched").fetchone()[0]
-    assert 0 < complete < total
+    assert n == 176_053
 
 
 # --- mart_daily_ridership ---

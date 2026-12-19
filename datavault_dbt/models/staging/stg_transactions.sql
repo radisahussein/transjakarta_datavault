@@ -28,7 +28,7 @@ cleaned AS (
              ELSE NULL END                        AS tap_out_seq,
         tapOutTime                                AS tap_out_time,
         payAmount                                 AS pay_amount,
-        tapOutStops IS NOT NULL                   AS has_tap_out
+        tapOutTime IS NOT NULL                    AS has_tap_out
     FROM source
     WHERE corridorID IS NOT NULL
 )
