@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import duckdb
@@ -7,47 +6,18 @@ import plotly.graph_objects as go
 import streamlit as st
 
 REPO_ROOT = Path(__file__).parent.parent
-DB_PATH = os.environ.get("DUCKDB_PATH", str(REPO_ROOT / "datavault.duckdb"))
+DB_PATH = REPO_ROOT / "datavault.duckdb"
 
 DAY_LABELS = {1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun"}
 
 
-@st.cache_resource
-def get_connection():
-    return duckdb.connect(DB_PATH, read_only=True)
-
-
 @st.cache_data
-def load_daily_ridership():
-    return get_connection().execute(
-        "SELECT * FROM main_marts.mart_daily_ridership ORDER BY trip_date, corridor_id"
-    ).df()
-
-
-@st.cache_data
-def load_corridor_stats():
-    return get_connection().execute(
-        "SELECT * FROM main_marts.mart_corridor_stats ORDER BY total_trips DESC"
-    ).df()
-
-
-@st.cache_data
-def load_stop_performance():
-    return get_connection().execute(
-        "SELECT * FROM main_marts.mart_stop_performance ORDER BY performance_score DESC"
-    ).df()
-
-
-@st.cache_data
-def load_surge():
-    return get_connection().execute(
-        "SELECT * FROM main_marts.mart_surge_analysis"
-    ).df()
+def query(sql):
+    with duckdb.connect(str(DB_PATH), read_only=True) as con:
+        return con.sql(sql).df()
 
 
 def fmt_idr(v):
-    if v is None:
-        return "—"
     b = v / 1_000_000_000
     if b >= 1:
         return f"Rp {b:.2f}B"
@@ -64,10 +34,10 @@ st.set_page_config(
 st.title("TransJakarta BRT — April 2023")
 st.caption("dbt + DuckDB analytics pipeline · datavault portfolio project")
 
-daily = load_daily_ridership()
-corridors = load_corridor_stats()
-stops = load_stop_performance()
-surge = load_surge()
+daily = query("SELECT * FROM main_marts.mart_daily_ridership ORDER BY trip_date, corridor_id")
+corridors = query("SELECT * FROM main_marts.mart_corridor_stats ORDER BY total_trips DESC")
+stops = query("SELECT * FROM main_marts.mart_stop_performance ORDER BY total_boardings DESC")
+surge = query("SELECT * FROM main_marts.mart_surge_analysis")
 
 # ── KPI row ──────────────────────────────────────────────────────────────────
 k1, k2, k3, k4 = st.columns(4)
