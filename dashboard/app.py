@@ -37,6 +37,7 @@ st.caption("dbt + DuckDB analytics pipeline · datavault portfolio project")
 kpis = query("SELECT * FROM main_marts.mart_kpis").iloc[0]
 daily = query("SELECT * FROM main_marts.mart_daily_ridership ORDER BY trip_date, corridor_id")
 corridors = query("SELECT * FROM main_marts.mart_corridor_stats ORDER BY total_trips DESC")
+corridors["label"] = corridors["corridor_id"] + " · " + corridors["corridor_name"]
 stops = query("SELECT * FROM main_marts.mart_stop_performance ORDER BY total_boardings DESC")
 surge = query("SELECT * FROM main_marts.mart_surge_analysis")
 
@@ -80,9 +81,9 @@ with tab1:
         fig2 = px.bar(
             top10,
             x="total_trips",
-            y="corridor_id",
+            y="label",
             orientation="h",
-            labels={"total_trips": "Trips", "corridor_id": "Corridor"},
+            labels={"total_trips": "Trips", "label": "Corridor"},
             color="total_trips",
             color_continuous_scale="Blues",
         )
@@ -91,7 +92,7 @@ with tab1:
             coloraxis_showscale=False,
             margin=dict(l=0, r=0, t=20, b=0),
             height=350,
-            yaxis={"autorange": "reversed"},
+            yaxis={"type": "category", "autorange": "reversed"},
         )
         st.plotly_chart(fig2, use_container_width=True)
 
@@ -133,10 +134,11 @@ with tab2:
 
     with col_d:
         fig5 = px.bar(
-            corridors.head(15),
+            corridors.nlargest(15, "total_revenue"),
             x="corridor_id",
             y="total_revenue",
-            labels={"corridor_id": "Corridor", "total_revenue": "Revenue (IDR)"},
+            hover_name="corridor_name",
+            labels={"corridor_id": "Corridor", "total_revenue": "Revenue"},
             color="total_revenue",
             color_continuous_scale="Blues",
             title="Top 15 Corridors by Revenue",
@@ -146,6 +148,8 @@ with tab2:
             coloraxis_showscale=False,
             margin=dict(l=0, r=0, t=40, b=0),
             height=400,
+            xaxis={"type": "category"},
+            yaxis={"tickprefix": "Rp ", "tickformat": "~s"},
         )
         st.plotly_chart(fig5, use_container_width=True)
 
