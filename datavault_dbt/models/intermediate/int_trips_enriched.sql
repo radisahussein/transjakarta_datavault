@@ -47,7 +47,7 @@ enriched AS (
         ISODOW(tap_in_time)                                                 AS day_of_week,
 
         -- NULL tap-out inputs give NULL duration and distance
-        DATEDIFF('minute', tap_in_time, tap_out_time)                       AS duration_min,
+        ROUND(DATE_DIFF('second', tap_in_time, tap_out_time) / 60.0, 1)      AS duration_min,
 
         ROUND(
             2 * 6371 * ASIN(SQRT(
