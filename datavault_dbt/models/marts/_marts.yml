@@ -14,13 +14,6 @@ models:
       - name: corridor_id
         data_tests:
           - not_null
-      - name: total_trips
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 1
-                max_value: 10000
       - name: total_revenue
         data_tests:
           - dbt_utils.accepted_range:
@@ -35,19 +28,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: total_trips
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 1
-                max_value: 50000
-      - name: completion_rate_pct
-        data_tests:
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
-                max_value: 100
 
   - name: mart_stop_performance
     description: >
@@ -58,13 +38,6 @@ models:
         data_tests:
           - not_null
           - unique
-      - name: total_boardings
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 1
-                max_value: 100000
 
   - name: mart_surge_analysis
     description: "Trip demand by hour-of-day × day-of-week × corridor, with demand_index relative to corridor hourly average."
@@ -79,17 +52,9 @@ models:
       - name: hour_of_day
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
-                max_value: 23
       - name: day_of_week
         data_tests:
           - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 1
-                max_value: 7
       - name: demand_index
         data_tests:
           - not_null

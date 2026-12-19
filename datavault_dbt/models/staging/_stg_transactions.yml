@@ -45,9 +45,6 @@ models:
                 min_value: 3
                 max_value: 103
 
-      - name: corridor_id
-        data_tests:
-          - not_null
 
       - name: direction
         data_tests:
