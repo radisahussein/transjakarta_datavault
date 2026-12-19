@@ -5,7 +5,6 @@ models:
     description: >
       Enriched transaction records with derived temporal features, Haversine distance,
       and trip duration. Inherits all rows from stg_transactions (~182,520).
-      is_complete_trip requires has_tap_out=true and non-null geo on both ends.
 
     columns:
       - name: transaction_id
@@ -42,13 +41,10 @@ models:
                 max_value: 300
 
       - name: distance_km
-        description: "Non-null only for is_complete_trip=true rows with geo data."
+        description: "Non-null only for trips with a tap-out."
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
                 max_value: 100
 
-      - name: is_complete_trip
-        data_tests:
-          - not_null

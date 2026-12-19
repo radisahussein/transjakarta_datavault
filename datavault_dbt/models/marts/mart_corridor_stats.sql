@@ -6,9 +6,9 @@ SELECT
     corridor_id,
     MAX(corridor_name)                                      AS corridor_name,
     COUNT(*)                                                AS total_trips,
-    COUNT(*) FILTER (WHERE is_complete_trip)                AS complete_trips,
+    COUNT(*) FILTER (WHERE has_tap_out)                AS complete_trips,
     ROUND(
-        100.0 * COUNT(*) FILTER (WHERE is_complete_trip)
+        100.0 * COUNT(*) FILTER (WHERE has_tap_out)
         / NULLIF(COUNT(*), 0), 2)                           AS completion_rate_pct,
     COUNT(DISTINCT trip_date)                               AS active_days,
     COUNT(DISTINCT card_id)                                 AS unique_riders,

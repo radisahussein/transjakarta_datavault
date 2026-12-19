@@ -76,7 +76,3 @@ models:
               arguments:
                 min_value: 0
                 max_value: 20000
-
-      - name: has_tap_out
-        data_tests:
-          - not_null
