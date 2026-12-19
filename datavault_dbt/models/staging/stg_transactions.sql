@@ -9,7 +9,6 @@ cleaned AS (
         LOWER(payCardBank)                        AS card_bank,
         payCardSex                                AS card_sex,
         CAST(payCardBirthDate AS INTEGER)         AS birth_year,
-        2023 - CAST(payCardBirthDate AS INTEGER)  AS age_years,
         corridorID                                AS corridor_id,
         corridorName                              AS corridor_name,
         CAST(direction AS INTEGER)                AS direction,

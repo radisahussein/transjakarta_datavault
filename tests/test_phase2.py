@@ -44,13 +44,6 @@ def test_stg_transactions_valid_direction(con):
     assert bad == 0
 
 
-def test_stg_transactions_age_range(con):
-    bad = con.execute(
-        "SELECT COUNT(*) FROM main_staging.stg_transactions WHERE age_years NOT BETWEEN 3 AND 103"
-    ).fetchone()[0]
-    assert bad == 0
-
-
 def test_stg_transactions_no_corridor_nulls(con):
     n = con.execute(
         "SELECT COUNT(*) FROM main_staging.stg_transactions WHERE corridor_id IS NULL"

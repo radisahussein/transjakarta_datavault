@@ -27,7 +27,6 @@ enriched AS (
         card_bank,
         card_sex,
         birth_year,
-        age_years,
         corridor_id,
         corridor_name,
         direction,

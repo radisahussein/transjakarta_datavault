@@ -37,14 +37,6 @@ models:
                 min_value: 1920
                 max_value: 2020
 
-      - name: age_years
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 3
-                max_value: 103
-
 
       - name: direction
         data_tests:
