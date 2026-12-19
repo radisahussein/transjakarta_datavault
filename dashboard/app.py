@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import duckdb
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
@@ -9,6 +10,7 @@ REPO_ROOT = Path(__file__).parent.parent
 DB_PATH = REPO_ROOT / "datavault.duckdb"
 
 DAY_LABELS = {1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun"}
+ALL_CORRIDORS = "All corridors"
 
 
 @st.cache_data
@@ -228,32 +230,28 @@ with tab3:
 with tab4:
     st.subheader("Demand Surge Heatmap")
 
-    all_corridors = ["All"] + sorted(surge["corridor_id"].unique().tolist())
-    selected = st.selectbox("Corridor", all_corridors)
-
-    if selected == "All":
-        surge_data = (
-            surge.groupby(["day_of_week", "hour_of_day"], as_index=False)
-            .agg(trip_count=("trip_count", "sum"))
-        )
-        surge_data["demand_index"] = (
-            surge_data["trip_count"] / surge_data["trip_count"].mean()
-        )
-    else:
-        surge_data = surge[surge["corridor_id"] == selected].copy()
-
-    surge_data["day_label"] = surge_data["day_of_week"].map(DAY_LABELS)
-    pivot = surge_data.pivot_table(
-        index="day_label", columns="hour_of_day", values="demand_index", aggfunc="mean"
+    names = dict(zip(corridors["corridor_id"], corridors["label"]))
+    selected = st.selectbox(
+        "Corridor",
+        [ALL_CORRIDORS, *sorted(surge["corridor_id"].unique())],
+        format_func=lambda c: names.get(c, c),
     )
-    day_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-    pivot = pivot.reindex([d for d in day_order if d in pivot.index])
+    slots = surge if selected == ALL_CORRIDORS else surge[surge["corridor_id"] == selected]
+    trips = (
+        slots.pivot_table(index="day_of_week", columns="hour_of_day", values="trip_count", aggfunc="sum")
+        .reindex(index=list(DAY_LABELS), columns=sorted(surge["hour_of_day"].unique()))
+        .fillna(0)
+        .astype(int)
+        .rename(index=DAY_LABELS, columns=lambda h: f"{h:02d}:00")
+    )
+    # Same baseline as mart_surge_analysis: the mean over every day-hour slot, empty ones included
+    demand = trips / trips.to_numpy().mean()
 
     fig8 = go.Figure(
         go.Heatmap(
-            z=pivot.values,
-            x=[f"{h:02d}:00" for h in pivot.columns],
-            y=pivot.index.tolist(),
+            z=demand.to_numpy(),
+            x=demand.columns,
+            y=demand.index,
             colorscale="Blues",
             colorbar=dict(title="Demand Index"),
             hovertemplate="Day: %{y}<br>Hour: %{x}<br>Index: %{z:.2f}<extra></extra>",
@@ -262,6 +260,7 @@ with tab4:
     fig8.update_layout(
         xaxis_title="Hour of Day",
         yaxis_title="Day of Week",
+        yaxis_autorange="reversed",
         margin=dict(l=0, r=0, t=20, b=0),
         height=350,
     )
@@ -269,28 +268,22 @@ with tab4:
 
     col_g, col_h = st.columns(2)
     with col_g:
-        peak = surge_data.nlargest(10, "demand_index")[
-            ["day_label", "hour_of_day", "trip_count", "demand_index"]
-        ].rename(columns={
-            "day_label": "Day",
-            "hour_of_day": "Hour",
-            "trip_count": "Trips",
-            "demand_index": "Demand Index",
-        })
+        peak = (
+            pd.DataFrame({"Trips": trips.stack(), "Demand index": demand.stack()})
+            .rename_axis(["Day", "Hour"])
+            .nlargest(10, "Trips")
+            .reset_index()
+        )
         st.subheader("Top 10 Peak Slots")
         st.dataframe(peak, use_container_width=True, hide_index=True)
 
     with col_h:
-        hourly_agg = (
-            surge_data.groupby("hour_of_day", as_index=False)
-            .agg(trip_count=("trip_count", "sum"))
-        )
+        hourly = trips.sum()
         fig9 = px.bar(
-            hourly_agg,
-            x="hour_of_day",
-            y="trip_count",
-            labels={"hour_of_day": "Hour", "trip_count": "Total Trips"},
-            color="trip_count",
+            x=hourly.index,
+            y=hourly.to_numpy(),
+            labels={"x": "Hour", "y": "Trips"},
+            color=hourly.to_numpy(),
             color_continuous_scale="Blues",
             title="Trips by Hour",
         )
