@@ -17,7 +17,7 @@ hourly_counts AS (
 corridor_avg AS (
     SELECT
         corridor_id,
-        AVG(trip_count) AS avg_hourly_trips
+        SUM(trip_count) / (SELECT COUNT(DISTINCT (day_of_week, hour_of_day)) FROM trips) AS avg_hourly_trips
     FROM hourly_counts
     GROUP BY 1
 ),
@@ -30,7 +30,7 @@ indexed AS (
         h.hour_of_day,
         h.trip_count,
         h.unique_riders,
-        ROUND(h.trip_count::DOUBLE / NULLIF(c.avg_hourly_trips, 0), 3) AS demand_index
+        ROUND(h.trip_count::DOUBLE / c.avg_hourly_trips, 3) AS demand_index
     FROM hourly_counts h
     JOIN corridor_avg c USING (corridor_id)
 )
