@@ -231,8 +231,9 @@ intermediate layer (dbt models, view materialization):
   int_trips_enriched  — derived columns: duration, distance, time features
 
 mart layer (dbt models, TABLE materialization):
+  mart_kpis               — one-row headline totals
   mart_daily_ridership    — daily trip count + revenue by corridor
   mart_corridor_flow      — O-D matrix between corridors
-  mart_stop_performance   — per-stop composite score (0-100)
+  mart_stop_performance   — per-stop boardings and corridors served
   mart_surge_analysis     — hour × day × corridor demand heatmap
 ```

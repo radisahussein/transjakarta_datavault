@@ -112,13 +112,6 @@ def test_mart_stop_performance_unique_stop_id(con):
     assert total == unique
 
 
-def test_mart_stop_performance_score_range(con):
-    bad = con.execute(
-        "SELECT COUNT(*) FROM main_marts.mart_stop_performance WHERE performance_score < 0 OR performance_score > 100"
-    ).fetchone()[0]
-    assert bad == 0
-
-
 # --- mart_surge_analysis ---
 
 def test_mart_surge_analysis_demand_index_positive(con):
