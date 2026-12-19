@@ -6,12 +6,18 @@ stops AS (
     SELECT stop_id, lat, lon FROM {{ ref('stg_stops') }}
 ),
 
+corridors AS (
+    SELECT corridor_id, corridor_name FROM {{ ref('stg_corridors') }}
+),
+
 joined AS (
     SELECT
-        t.* EXCLUDE (tap_in_stop_id),
+        t.* EXCLUDE (tap_in_stop_id, corridor_name),
+        c.corridor_name,
         COALESCE(t.tap_in_stop_id, s.stop_id) AS tap_in_stop_id
     FROM trips t
     LEFT JOIN stops s ON t.tap_in_lat = s.lat AND t.tap_in_lon = s.lon
+    LEFT JOIN corridors c ON t.corridor_id = c.corridor_id
 ),
 
 enriched AS (

@@ -4,7 +4,7 @@ WITH trips AS (
 
 SELECT
     corridor_id,
-    MAX(corridor_name)                                      AS corridor_name,
+    corridor_name,
     COUNT(*)                                                AS total_trips,
     COUNT(*) FILTER (WHERE has_tap_out)                AS complete_trips,
     ROUND(
@@ -16,5 +16,5 @@ SELECT
     ROUND(AVG(distance_km) FILTER (WHERE distance_km IS NOT NULL), 3) AS avg_distance_km,
     ROUND(AVG(duration_min) FILTER (WHERE duration_min IS NOT NULL), 1) AS avg_duration_min
 FROM trips
-GROUP BY 1
+GROUP BY corridor_id, corridor_name
 ORDER BY total_trips DESC
