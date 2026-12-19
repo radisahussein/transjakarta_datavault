@@ -22,9 +22,7 @@ cleaned AS (
         tapOutStopsName                           AS tap_out_stop_name,
         tapOutStopsLat                            AS tap_out_lat,
         tapOutStopsLon                            AS tap_out_lon,
-        CASE WHEN stopEndSeq IS NOT NULL
-             THEN CAST(stopEndSeq AS INTEGER)
-             ELSE NULL END                        AS tap_out_seq,
+        CAST(stopEndSeq AS INTEGER)               AS tap_out_seq,
         tapOutTime                                AS tap_out_time,
         payAmount                                 AS pay_amount,
         tapOutTime IS NOT NULL                    AS has_tap_out
