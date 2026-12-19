@@ -35,7 +35,8 @@ def chart(fig, height):
         margin=dict(l=0, r=0, t=10, b=0),
         legend=dict(title_text="", orientation="h", yanchor="bottom", y=1, x=0),
     )
-    st.plotly_chart(fig)
+    # Plotly's toolbar sits over the top of the plot, covering the tallest bar or, on a phone, the legend
+    st.plotly_chart(fig, config={"displayModeBar": False})
 
 
 def table_height(rows):
