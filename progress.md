@@ -15,6 +15,7 @@ Branch strategy: `stage` → `phase/<N>-<description>` → PR → merge
 | 3 | Intermediate + Mart Layer | DONE | phase/3-marts |
 | 4 | CI Pipeline & dbt Docs | DONE | phase/4-ci |
 | 5 | Dashboard + Deploy | DONE | phase/5-dashboard |
+| 6 | Audit, fix and polish | DONE | inf/build-repo-ae39 |
 
 ---
 
@@ -89,7 +90,7 @@ pytest tests/test_phase2.py: 13 passed in 1.18s (run twice, deterministic)
 **Data discoveries:**
 - `corridor_name` is NULL for a small fraction of transactions — GROUP BY corridor_id only (MAX(corridor_name))
 - 170,622 complete trips (has_tap_out=true AND geo data on both ends) out of 182,520 total
-- Distance range: 0-22.6 km; duration: 15-180 min; demand_index peak: 6.09×
+- Distance range: 0-22.6 km; duration: 15-180 min; demand_index peak: 4.93×
 
 ### Test Results
 ```
@@ -142,15 +143,14 @@ pytest:     41 passed in 3.45s (all phases — run twice, deterministic)
   - **Stop Performance**: geo scatter map (lat/lon, bubble = boardings, color = score), top-20 table, score histogram
   - **Surge Analysis**: corridor selector → demand heatmap (day × hour), peak slots table, hourly bar
   - KPI header: total trips (182,520), total revenue (Rp 478.1M), active corridors (221), unique riders
-  - Cold-start bootstrap: if `datavault.duckdb` absent, runs `load_raw.py` → `dbt deps` → `dbt build` automatically
-- `requirements.txt` — pinned deps for Streamlit Cloud: dbt-core, dbt-duckdb, duckdb, pandas, plotly, streamlit
+  - Serves the committed `datavault.duckdb` as is; the app builds nothing at start-up
 - `.streamlit/config.toml` — theme config + headless server for cloud deploy
 
 **Deploy to Streamlit Cloud:**
 1. Push repo to GitHub (public or private with access)
 2. Go to share.streamlit.io → New app
 3. Repo: this repo, Branch: `main`, Main file: `dashboard/app.py`
-4. On first load: cold-start bootstrap runs (~30s), then dashboard is live
+4. Streamlit Cloud serves the committed `datavault.duckdb`; rebuild and commit it after a model change
 
 ### Test Results
 ```
@@ -161,4 +161,47 @@ Dashboard:  HTTP 200 on localhost:8501, all 4 data queries validated
 
 ### Commits
 - `feat: add Streamlit dashboard with 4 tabs — ridership, corridors, stop performance, surge heatmap`
-- `chore: add requirements.txt and Streamlit config for cloud deploy`
+- `chore: add Streamlit config for cloud deploy` (a `requirements.txt` added here was removed in Phase 6; Streamlit Cloud reads `uv.lock`)
+
+---
+
+## Phase 6: Audit, fix and polish — DONE
+
+**Completed:** 2026-12-20
+
+Three parts: the models (staging, intermediate and marts reworked, deprecations removed), the dashboard (four new tabs, light and dark theme, computed findings), and the repository work below.
+
+### What Was Done
+
+- Scripts and tests: removed `scripts/verify_raw.py`; one shared `con` fixture in `tests/conftest.py`; pytest keeps only exact counts, the daily total check and the raw-file checks (dbt tests cover the rest); added `tests/test_dashboard.py` (renders four tabs, Unique riders equals distinct cards)
+- `download_data.py` points at the live Kaggle dataset; `profiles.yml` and `load_raw.py` no longer take a `DUCKDB_PATH` override
+- Packaging: dropped `kaggle`, pytest is a dev dependency, `duckdb>=1.5.2` declared, `requirements.txt` removed, new pyproject description, `.python-version` (3.11)
+- CI: `uv sync --locked` without `setup-python`; `scripts/compare_marts.py` fails when a mart in the committed `datavault.duckdb` differs from a fresh build
+- Docs: README rewritten (results first, data quality decisions, current counts); screenshots in `docs/images/`; Phase 3 and 5 entries above corrected
+- Not run: the workflows themselves (local-only delivery); `uv sync` and `uv run python --version` give 3.11 locally
+
+### Test Results
+```
+dbt build:  PASS=54 WARN=1 ERROR=0 SKIP=0 NO-OP=0 TOTAL=55 (run three times, identical)
+  (WARN: not_null_int_trips_enriched_tap_in_stop_id — 28 trips whose stop cannot be recovered)
+pytest:     14 passed (run three times, identical)
+compare_marts.py after the build: 5 marts match
+```
+
+### Commits
+- `01ebac7` chore: remove verify_raw script
+- `f4e05b3` test: share one database fixture
+- `cd358a8` test: drop pytest checks that repeat dbt tests
+- `c60c070` test: add dashboard smoke test
+- `d596b54` chore(deps): drop kaggle, make pytest a dev dependency, declare duckdb
+- `b1e378c` chore: remove unused requirements.txt
+- `2cff4a9` fix(scripts): download from the live Kaggle dataset
+- `cb452fa` ci: pin Python 3.11 through uv and install from the lock
+- `574e085` ci: fail when the committed database differs from a fresh build
+- `e280b97` docs: add dashboard screenshots
+- `bc299ed` docs: lead the README with results and correct its numbers
+
+### What Must Be Done Next
+- [ ] Confirm the live Streamlit Cloud URL and add it to the README
+- [ ] Add a LICENSE and a GitHub description and topics
+- [ ] Incremental models, a date range filter and SQLFluff (see README)
