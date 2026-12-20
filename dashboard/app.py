@@ -139,7 +139,7 @@ with ridership_tab:
     chart(fig, 400)
     completion = corridors["completion_rate_pct"]
     st.caption(
-        f"Every corridor records a tap-out on {completion.min():.0f}–{completion.max():.0f}% of trips."
+        f"Every corridor records a tap-out on {completion.min():.1f}–{completion.max():.1f}% of trips."
     )
 
 with fares_tab:
