@@ -1,14 +1,3 @@
-import duckdb
-import pytest
-
-DB = "datavault.duckdb"
-
-
-@pytest.fixture(scope="module")
-def con():
-    return duckdb.connect(DB, read_only=True)
-
-
 def test_stg_transactions_row_count(con):
     n = con.execute("SELECT COUNT(*) FROM main_staging.stg_transactions").fetchone()[0]
     # 189,500 raw - ~6,980 null corridorID rows

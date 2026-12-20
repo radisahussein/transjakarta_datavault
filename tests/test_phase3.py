@@ -1,16 +1,5 @@
 import time
 
-import duckdb
-import pytest
-
-DB = "datavault.duckdb"
-
-
-@pytest.fixture(scope="module")
-def con():
-    return duckdb.connect(DB, read_only=True)
-
-
 # --- int_trips_enriched ---
 
 def test_int_trips_enriched_row_count(con):

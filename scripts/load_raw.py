@@ -1,11 +1,10 @@
 """Create DuckDB view over raw TransJakarta CSV."""
 
 import duckdb
-import os
 from pathlib import Path
 
 RAW_CSV = Path("data/raw/transjakarta.csv")
-DB_PATH = os.environ.get("DUCKDB_PATH", "datavault.duckdb")
+DB_PATH = "datavault.duckdb"
 
 
 def load():

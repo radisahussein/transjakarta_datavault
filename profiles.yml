@@ -3,5 +3,5 @@ datavault:
   outputs:
     dev:
       type: duckdb
-      path: "{{ env_var('DUCKDB_PATH', 'datavault.duckdb') }}"
+      path: datavault.duckdb
       threads: 4
