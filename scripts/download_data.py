@@ -8,8 +8,8 @@ import zipfile
 from pathlib import Path
 import httpx
 
-DATASET_OWNER = "dikasiganteng"
-DATASET_NAME = "transjakarta"
+DATASET_OWNER = "dikisahkan"
+DATASET_NAME = "transjakarta-transportation-transaction"
 API_URL = f"https://www.kaggle.com/api/v1/datasets/download/{DATASET_OWNER}/{DATASET_NAME}"
 TOKEN_PATH = Path.home() / ".kaggle/access_token"
 JSON_PATH = Path.home() / ".kaggle/kaggle.json"
