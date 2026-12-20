@@ -179,6 +179,7 @@ Three parts: the models (staging, intermediate and marts reworked, deprecations 
 - CI: `uv sync --locked` without `setup-python`; `scripts/compare_marts.py` fails when a mart in the committed `datavault.duckdb` differs from a fresh build
 - Docs: README rewritten (results first, data quality decisions, current counts); screenshots in `docs/images/`; Phase 3 and 5 entries above corrected
 - Not run: the workflows themselves (local-only delivery); `uv sync` and `uv run python --version` give 3.11 locally
+- Review: README average distance (2.72 km) and two data-quality rows corrected; the completion caption shows one decimal; the unused billions branch of the revenue format removed; README screenshots retaken whole
 
 ### Test Results
 ```
@@ -200,6 +201,10 @@ compare_marts.py after the build: 5 marts match
 - `574e085` ci: fail when the committed database differs from a fresh build
 - `e280b97` docs: add dashboard screenshots
 - `bc299ed` docs: lead the README with results and correct its numbers
+- `cafe6f6` docs: correct README distance, tap-in and corridor-name figures
+- `0f9f5aa` fix(dashboard): state the corridor completion range to one decimal
+- `ee7a85e` refactor(dashboard): inline the revenue format and drop its unused billions branch
+- `7d761fd` docs: retake README screenshots with each tab's charts whole
 
 ### What Must Be Done Next
 - [ ] Confirm the live Streamlit Cloud URL and add it to the README
