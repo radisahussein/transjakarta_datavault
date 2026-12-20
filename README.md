@@ -20,7 +20,7 @@ TransJakarta tap-in/tap-out records (April 2023) modelled with dbt and DuckDB, s
 | Corridors | 221 |
 | Stops with boardings | 5,221 (of 5,250 in the stops seed) |
 | Peak demand index | 5.75× an average operating hour |
-| Avg distance, complete trips | 2.71 km |
+| Avg distance, complete trips | 2.72 km |
 | Avg duration, complete trips | ~72 min |
 | Date range | 2023-04-01 → 2023-04-30 |
 
@@ -36,9 +36,9 @@ Raw data: 189,500 rows. Each decision below is visible in a model or a dbt test.
 |---------|----------|
 | 6,980 rows have no corridor ID | Dropped in `stg_transactions`; 182,520 trips remain |
 | 5,431 trips have a tap-out time but a blank tap-out stop ID | Counted as complete: the tap-out time proves the trip ended |
-| 6,989 trips (3.8% of the raw rows) have a blank tap-in stop ID | 6,961 are recovered from the tap-in coordinates in `int_trips_enriched`; 28 remain and raise a dbt warning |
+| 6,989 trips (3.8%) have a blank tap-in stop ID | 6,961 are recovered from the tap-in coordinates in `int_trips_enriched`; 28 remain and raise a dbt warning |
 | 3,602 trips on 5 corridors have no fare recorded | Counted as trips but add no revenue; they are not treated as free |
-| 7,821 raw rows have no corridor name | Names come from the corridor seed |
+| 7,821 trips have no corridor name | Names come from the corridor seed |
 | April 1 and 2 hold only 48 and 57 trips | Kept and marked as partial data in the dashboard |
 
 ---
