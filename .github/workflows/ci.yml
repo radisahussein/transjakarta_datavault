@@ -19,6 +19,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
+      - name: Keep the committed database for comparison
+        run: cp datavault.duckdb committed.duckdb
+
       - name: Load raw data into DuckDB
         run: uv run python scripts/load_raw.py
 
@@ -30,3 +33,6 @@ jobs:
 
       - name: pytest
         run: uv run pytest tests/ -v
+
+      - name: Committed database matches a fresh build
+        run: uv run python scripts/compare_marts.py committed.duckdb
