@@ -182,8 +182,8 @@ If results differ between runs, investigate before ending the session.
 
 - Dataset: TransJakarta bus rapid transit transactions, April 2023
 - Source: Kaggle — `dikasiganteng/transjakarta` (~37k rows, ~5MB CSV)
-- Download: `kaggle datasets download -d dikasiganteng/transjakarta --unzip -p data/raw/`
-- Requires Kaggle API token: place `~/.kaggle/kaggle.json` before running download script
+- Download: `uv run python scripts/download_data.py`
+- Requires a Kaggle token in `~/.kaggle/access_token` or `~/.kaggle/kaggle.json`
 - Raw CSV committed to `data/raw/transjakarta.csv` (small enough — no LFS needed)
 - Seeds generated via `scripts/generate_seeds.py` from raw data: `stops.csv`, `corridors.csv`
 - `data/raw/` is NOT gitignored for this project (dataset is small, ~5MB)
