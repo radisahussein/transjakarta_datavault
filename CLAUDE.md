@@ -21,8 +21,7 @@ datavault/
 │   └── app.py              # Streamlit app
 ├── scripts/
 │   ├── download_data.py    # download TLC Parquet files
-│   ├── load_raw.py         # load Parquet → DuckDB raw layer
-│   └── verify_raw.py       # sanity checks on raw data
+│   └── load_raw.py         # load Parquet → DuckDB raw layer
 ├── tests/                  # pytest unit tests (Python scripts)
 ├── data/
 │   ├── raw/                # downloaded Parquet files (gitignored)
