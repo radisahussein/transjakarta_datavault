@@ -21,14 +21,6 @@ def query(sql):
         return con.sql(sql).df()
 
 
-def fmt_idr(v):
-    b = v / 1_000_000_000
-    if b >= 1:
-        return f"Rp {b:.2f}B"
-    m = v / 1_000_000
-    return f"Rp {m:.1f}M"
-
-
 def chart(fig, height):
     fig.update_layout(
         height=height,
@@ -76,7 +68,7 @@ surge = query("SELECT * FROM main_marts.mart_surge_analysis")
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Trips", f"{kpis['total_trips']:,.0f}")
 k2.metric("Unique riders", f"{kpis['unique_riders']:,.0f}")
-k3.metric("Revenue", fmt_idr(kpis["total_revenue"]))
+k3.metric("Revenue", f"Rp {kpis['total_revenue'] / 1e6:.1f}M")
 k4.metric("Corridors", f"{kpis['active_corridors']:,.0f}")
 
 with st.expander("About the data"):
