@@ -15,7 +15,7 @@ Branch strategy: `stage` → `phase/<N>-<description>` → PR → merge
 | 3 | Intermediate + Mart Layer | DONE | phase/3-marts |
 | 4 | CI Pipeline & dbt Docs | DONE | phase/4-ci |
 | 5 | Dashboard + Deploy | DONE | phase/5-dashboard |
-| 6 | Audit, fix and polish | DONE | inf/build-repo-ae39 |
+| 6 | Audit, fix and polish | DONE | inf/portfolio-enhance-transjakarta-49eb |
 
 ---
 
@@ -169,7 +169,7 @@ Dashboard:  HTTP 200 on localhost:8501, all 4 data queries validated
 
 **Completed:** 2026-12-20
 
-Three parts: the models (staging, intermediate and marts reworked, deprecations removed), the dashboard (four new tabs, light and dark theme, computed findings), and the repository work below.
+Three areas: the models (staging, intermediate and marts reworked, deprecations removed), the dashboard (four new tabs, light and dark theme, computed findings), and the repository work below.
 
 ### What Was Done
 
@@ -178,7 +178,7 @@ Three parts: the models (staging, intermediate and marts reworked, deprecations 
 - Packaging: dropped `kaggle`, pytest is a dev dependency, `duckdb>=1.5.2` declared, `requirements.txt` removed, new pyproject description, `.python-version` (3.11)
 - CI: `uv sync --locked` without `setup-python`; `scripts/compare_marts.py` fails when a mart in the committed `datavault.duckdb` differs from a fresh build
 - Docs: README rewritten (results first, data quality decisions, current counts); screenshots in `docs/images/`; Phase 3 and 5 entries above corrected
-- Not run: the workflows themselves (local-only delivery); `uv sync` and `uv run python --version` give 3.11 locally
+- `uv sync` and `uv run python --version` give 3.11 locally; the workflows run on the pull request
 - Review: README average distance (2.72 km) and two data-quality rows corrected; the completion caption shows one decimal; the unused billions branch of the revenue format removed; README screenshots retaken whole
 
 ### Test Results
@@ -190,21 +190,23 @@ compare_marts.py after the build: 5 marts match
 ```
 
 ### Commits
-- `01ebac7` chore: remove verify_raw script
-- `f4e05b3` test: share one database fixture
-- `cd358a8` test: drop pytest checks that repeat dbt tests
-- `c60c070` test: add dashboard smoke test
-- `d596b54` chore(deps): drop kaggle, make pytest a dev dependency, declare duckdb
-- `b1e378c` chore: remove unused requirements.txt
-- `2cff4a9` fix(scripts): download from the live Kaggle dataset
-- `cb452fa` ci: pin Python 3.11 through uv and install from the lock
-- `574e085` ci: fail when the committed database differs from a fresh build
-- `e280b97` docs: add dashboard screenshots
-- `bc299ed` docs: lead the README with results and correct its numbers
-- `cafe6f6` docs: correct README distance, tap-in and corridor-name figures
-- `0f9f5aa` fix(dashboard): state the corridor completion range to one decimal
-- `ee7a85e` refactor(dashboard): inline the revenue format and drop its unused billions branch
-- `7d761fd` docs: retake README screenshots with each tab's charts whole
+- Models: stop tracking vendored dbt packages; drop dbt_expectations and nest test arguments; derive `has_tap_out` from tap-out time; duration from seconds; recover missing tap-in stop ids from coordinates; corridor names from `stg_corridors`; add `mart_kpis`; baseline surge demand over all operating hours; trim `mart_stop_performance` and other marts to the columns the dashboard reads; grain tests; column docs; rebuild `datavault.duckdb`
+- Dashboard: one query helper; unique riders from `mart_kpis`; corridor IDs as categories; heatmap Monday first; drop deprecated Streamlit and Plotly arguments; light and dark theme; replace charts that carried no information; state each tab's finding; hide the Plotly toolbar
+- `chore: remove verify_raw script`
+- `test: share one database fixture`
+- `test: drop pytest checks that repeat dbt tests`
+- `test: add dashboard smoke test`
+- `chore(deps): drop kaggle, make pytest a dev dependency, declare duckdb`
+- `chore: remove unused requirements.txt`
+- `fix(scripts): download from the live Kaggle dataset`
+- `chore(ci): pin Python 3.11 through uv and install from the lock`
+- `chore(ci): fail when the committed database differs from a fresh build`
+- `docs: add dashboard screenshots`
+- `docs: lead the README with results and correct its numbers`
+- `docs: correct README distance, tap-in and corridor-name figures`
+- `fix(dashboard): state the corridor completion range to one decimal`
+- `refactor(dashboard): inline the revenue format and drop its unused billions branch`
+- `docs: retake README screenshots with each tab's charts whole`
 
 ### What Must Be Done Next
 - [ ] Confirm the live Streamlit Cloud URL and add it to the README
