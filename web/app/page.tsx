@@ -30,8 +30,8 @@ export default async function Page() {
     <>
       <header className="sticky top-0 z-10 border-b border-rule bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <span className="font-serif text-base font-bold">TransJakarta <span className="font-normal text-muted">· April 2023</span></span>
-          <nav aria-label="Sections" className="-mr-2 flex gap-1 overflow-x-auto text-sm">
+          <span className="font-serif text-base font-bold whitespace-nowrap">TransJakarta <span className="hidden font-normal text-muted sm:inline">· April 2023</span></span>
+          <nav aria-label="Sections" className="-mr-2 flex gap-1 overflow-x-auto text-sm [scrollbar-width:none]">
             {SECTIONS.map(([id, label]) => (
               <a key={id} href={`#${id}`} className="px-2.5 py-1 whitespace-nowrap text-muted hover:text-ink hover:shadow-[inset_0_-2px_0_var(--accent)]">{label}</a>
             ))}

@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Stop } from "@/lib/data";
 import { fmt } from "@/lib/stats";
 
+// MapLibre finds its worker next to its own chunk, which a bundled static export does not emit;
+// a static new URL() makes the bundler ship the worker file and gives its real address
+maplibregl.setWorkerUrl(new URL("../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
+
 // The positron basemap stays light in both themes, so the circle ramp is fixed too
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
 
