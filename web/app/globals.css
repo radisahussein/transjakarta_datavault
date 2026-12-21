@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f2ea; --ink: #1d1b18; --muted: #6e675d; --rule: #ddd5c6; --accent: #b3261e;
+  --weekday: #1f3a5f; --weekend: #b7c3cf; --partial: #ebe4d6; --track: #e7e0d2;
+  --h0: #efe9dd; --h1: #dcd8cc; --h2: #c2cbd3; --h3: #9fb3c8; --h4: #7a97b6;
+  --h5: #5679a0; --h6: #3b5f88; --h7: #26476d; --h8: #14263f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14120f; --ink: #efe9dd; --muted: #a39a8b; --rule: #2e2a24; --accent: #ef6a5e;
+    --weekday: #8fb0d8; --weekend: #4a5a6c; --partial: #201d18; --track: #2a261f;
+    --h0: #1d1a15; --h1: #2b2a26; --h2: #3a4350; --h3: #4b6180; --h4: #5f7fa6;
+    --h5: #7a9ec7; --h6: #9bbbe0; --h7: #c0d6ee; --h8: #e8f1fb;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-rule: var(--rule); --color-accent: var(--accent); --color-track: var(--track);
+  --font-serif: var(--font-serif-face), Georgia, serif;
+  --font-sans: var(--font-sans-face), system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; color-scheme: light dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.num { font-variant-numeric: tabular-nums; }
+.recharts-text, .recharts-cartesian-axis-tick-value { fill: var(--muted); font-size: 12px; }
+.recharts-cartesian-grid line { stroke: var(--rule); }
+.maplibregl-map { font-family: var(--font-sans); }
