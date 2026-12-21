@@ -137,8 +137,16 @@ export default async function Page() {
       </main>
 
       <footer className="border-t border-rule py-6 text-center text-sm text-muted">
-        Built with dbt, DuckDB and Next.js ·{" "}
-        <a className="underline hover:text-accent" href="https://github.com/radisahussein/transjakarta_datavault">Source</a>
+        <p>
+          Built with dbt, DuckDB and Next.js ·{" "}
+          <a className="underline hover:text-accent" href="https://github.com/radisahussein/transjakarta_datavault">Source</a>
+        </p>
+        <p className="mt-2">
+          © 2026 Radisa Rachmadi ·{" "}
+          <a className="underline hover:text-accent" href="mailto:radisahrachmadi@gmail.com">Email</a> ·{" "}
+          <a className="underline hover:text-accent" href="https://github.com/radisahussein">GitHub</a> ·{" "}
+          <a className="underline hover:text-accent" href="https://www.linkedin.com/in/radisarachmadi">LinkedIn</a>
+        </p>
       </footer>
     </>
   );
