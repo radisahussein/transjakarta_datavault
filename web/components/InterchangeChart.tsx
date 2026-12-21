@@ -16,7 +16,7 @@ export function InterchangeChart({ groups }: { groups: ReturnType<typeof interch
             formatter={(v, _n, item) => [`${fmt(Number(v))} (${item.payload.stops} stops)`, "Average boardings"]}
             labelFormatter={(c) => `${c} corridor${c === 1 ? "" : "s"}`}
             contentStyle={{ background: "var(--bg)", border: "1px solid var(--rule)", color: "var(--ink)" }} />
-          <Bar dataKey="avg" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
+          <Bar isAnimationActive={false} dataKey="avg" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

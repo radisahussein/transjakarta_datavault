@@ -23,7 +23,7 @@ export function DailyChart({ daily }: { daily: Day[] }) {
             <Tooltip cursor={{ fill: "var(--track)" }} formatter={(v) => [fmt(Number(v)), "Trips"]}
               labelFormatter={(d) => `April ${Number(String(d).slice(8))}`}
               contentStyle={{ background: "var(--bg)", border: "1px solid var(--rule)", color: "var(--ink)" }} />
-            <Bar dataKey="trips" radius={[2, 2, 0, 0]}>
+            <Bar isAnimationActive={false} dataKey="trips" radius={[2, 2, 0, 0]}>
               {daily.map((d) => <Cell key={d.date} fill={d.weekend ? "var(--weekend)" : "var(--weekday)"} />)}
             </Bar>
           </BarChart>

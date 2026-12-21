@@ -14,7 +14,7 @@ export function RevenueChart({ corridors }: { corridors: Corridor[] }) {
           <Tooltip cursor={{ fill: "var(--track)" }}
             formatter={(v) => [`Rp ${fmt(Number(v))}`, "Revenue"]} labelFormatter={(id) => corridors.find((c) => c.id === id)?.name ?? id}
             contentStyle={{ background: "var(--bg)", border: "1px solid var(--rule)", color: "var(--ink)" }} />
-          <Bar dataKey="revenue" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
+          <Bar isAnimationActive={false} dataKey="revenue" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

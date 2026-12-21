@@ -2,7 +2,7 @@
 
 TransJakarta tap-in/tap-out records (April 2023) modelled with dbt and DuckDB, shown on a Next.js site at [transjakarta.radisa.cc](https://transjakarta.radisa.cc).
 
-![Site: daily trips and busiest corridors](docs/images/site-ridership.png)
+![Site: headline numbers and daily trips](docs/images/site-ridership.png)
 
 [dbt docs with lineage](https://radisahussein.github.io/transjakarta_datavault/) ·
 [Data source on Kaggle](https://www.kaggle.com/datasets/dikisahkan/transjakarta-transportation-transaction) (CC0; simulated trips on real TransJakarta routes and stops)
@@ -103,7 +103,7 @@ One page with four sections; each headline states its finding. It follows the li
 | **Peak hours** | Searchable corridor picker, demand heatmap (weekday × hour), trips by hour, top 10 peak slots |
 
 ![Fares and corridors section](docs/images/site-fares.png)
-![Peak hours section: trips by hour and top 10 peak slots](docs/images/site-peak-hours.png)
+![Peak hours section: corridor picker and demand heatmap](docs/images/site-peak-hours.png)
 
 **Deploy (Vercel):** the Vercel project builds `web/` (root directory `web`) and bakes the marts from the committed `datavault.duckdb` into static pages, so nothing runs when someone visits. A push that touches neither `web/` nor `datavault.duckdb` skips the build. After changing a model or seed, run the commands under Setup and commit the rebuilt file. CI fails when the committed marts differ from a fresh build.
 

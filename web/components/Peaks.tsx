@@ -50,7 +50,7 @@ export function Peaks({ surge, corridors }: { surge: Surge; corridors: Corridor[
                 <YAxis tickFormatter={fmt} width={44} tickLine={false} axisLine={false} />
                 <Tooltip cursor={{ fill: "var(--track)" }} formatter={(v) => [fmt(Number(v)), "Trips"]}
                   contentStyle={{ background: "var(--bg)", border: "1px solid var(--rule)", color: "var(--ink)" }} />
-                <Bar dataKey="trips" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
+                <Bar isAnimationActive={false} dataKey="trips" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

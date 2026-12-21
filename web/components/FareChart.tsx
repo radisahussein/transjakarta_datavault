@@ -14,8 +14,8 @@ export function FareChart({ shares }: { shares: ReturnType<typeof fareShares> })
           <Tooltip cursor={{ fill: "var(--track)" }} formatter={(v) => pct(Number(v))}
             contentStyle={{ background: "var(--bg)", border: "1px solid var(--rule)", color: "var(--ink)" }} />
           <Legend verticalAlign="top" align="left" height={28} wrapperStyle={{ fontSize: 12, color: "var(--muted)" }} />
-          <Bar dataKey="trips" name="Share of trips" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
-          <Bar dataKey="revenue" name="Share of revenue" fill="var(--accent)" radius={[2, 2, 0, 0]} />
+          <Bar isAnimationActive={false} dataKey="trips" name="Share of trips" fill="var(--weekday)" radius={[2, 2, 0, 0]} />
+          <Bar isAnimationActive={false} dataKey="revenue" name="Share of revenue" fill="var(--accent)" radius={[2, 2, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
