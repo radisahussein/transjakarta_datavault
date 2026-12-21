@@ -1,6 +1,6 @@
 # DataVault — dbt + DuckDB Analytics Engineering Project
 
-Analytics engineering portfolio project. TransJakarta BRT transaction data → dbt medallion pipeline → Streamlit dashboard.
+Analytics engineering portfolio project. TransJakarta BRT transaction data → dbt medallion pipeline → Next.js site on Vercel (transjakarta.radisa.cc).
 
 ## Project Structure
 
@@ -17,8 +17,9 @@ datavault/
 │   ├── analyses/           # ad-hoc SQL (not materialized)
 │   ├── dbt_project.yml
 │   └── packages.yml
-├── dashboard/
-│   └── app.py              # Streamlit app
+├── web/                    # Next.js static export (pnpm); reads ../datavault.duckdb at build time
+│   ├── app/ components/    # page and charts
+│   └── lib/                # data.ts (SQL), stats.ts, vitest tests
 ├── scripts/
 │   ├── download_data.py    # download TLC Parquet files
 │   └── load_raw.py         # load Parquet → DuckDB raw layer
@@ -46,11 +47,10 @@ datavault/
 | Transform | dbt-core + dbt-duckdb | dbt-core 1.8.x, dbt-duckdb 1.8.x |
 | dbt packages | dbt-utils 1.x | via packages.yml |
 | Storage | DuckDB | 1.1.x |
-| Charts | plotly | 5.x |
-| Dashboard | Streamlit | 1.39.x |
+| Site | Next.js static export, React 19, Tailwind 4, Recharts, MapLibre | 16.5.x |
 | Python tests | pytest | 7.x |
 | CI | GitHub Actions | free tier |
-| Deploy | Streamlit Cloud | free tier |
+| Deploy | Vercel (root `web`) | free tier |
 
 ## Coding Standards
 
@@ -65,13 +65,13 @@ Write like a senior engineer. Minimal code that passes tests. No more.
 - Simplest implementation that satisfies the requirement. No clever tricks.
 - SQL: prefer readable CTEs over nested subqueries. One CTE per logical step.
 - Python scripts: flat functions, no classes unless state is genuinely needed.
-- Streamlit: one `@st.cache_data` per query, no caching framework on top of that.
+- Site: all SQL lives in `web/lib/data.ts`, run once at build; components get plain props.
 
 ### YAGNI — You Aren't Gonna Need It
 - No abstractions for hypothetical future requirements.
 - No config flags for features not being built this phase.
 - No helper utilities "just in case". Write it when it's needed.
-- No extra dbt models beyond what the dashboard actually queries.
+- No extra dbt models beyond what the site actually queries.
 
 ### Concrete rules
 

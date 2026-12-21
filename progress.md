@@ -16,6 +16,7 @@ Branch strategy: `stage` → `phase/<N>-<description>` → PR → merge
 | 4 | CI Pipeline & dbt Docs | DONE | phase/4-ci |
 | 5 | Dashboard + Deploy | DONE | phase/5-dashboard |
 | 6 | Audit, fix and polish | DONE | inf/portfolio-enhance-transjakarta-49eb |
+| 7 | Next.js site on Vercel | IN PROGRESS | inf/vercel-dashboard-b262 |
 
 ---
 
@@ -212,3 +213,27 @@ compare_marts.py after the build: 5 marts match
 - [ ] Confirm the live Streamlit Cloud URL and add it to the README
 - [ ] Add a LICENSE and a GitHub description and topics
 - [ ] Incremental models, a date range filter and SQLFluff (see README)
+
+---
+
+## Phase 7: Next.js site on Vercel — IN PROGRESS
+
+### What Was Done
+
+- `web/`: Next.js 16 static export (React 19, TypeScript, Tailwind 4, Recharts, MapLibre on OpenFreeMap tiles) in the Editorial look; `lib/data.ts` reads the five marts from `datavault.duckdb` with `@duckdb/node-api` at build time, so nothing runs when someone visits
+- Four sections with the same numbers as the Streamlit dashboard: Ridership, Fares and corridors (sortable table), Stops (map), Peak hours (searchable corridor picker); light and dark follow the visitor
+- Removed `dashboard/`, `.streamlit/`, `tests/test_dashboard.py` and the `streamlit` and `plotly` packages; the test's intent lives in `web/lib/built-page.test.ts`
+- CI: `web-build` job installs, builds and tests `web/`
+- `scripts/go_live.py` (tested with stand-in APIs in `tests/test_go_live.py`): creates the Vercel project, waits for the production build, moves `transjakarta.radisa.cc` from `radisa-transjakarta`, updates the existing Cloudflare CNAME (DNS only), checks the live domain, then deletes the old project
+- README, CLAUDE.md and screenshots updated for the site
+
+### Test Results
+```
+pytest: 19 passed (13 existing + 6 go-live stand-in tests)
+web: vitest 4 passed; pnpm build exit 0
+```
+
+### What Must Be Done Next
+- [ ] After merge, run `scripts/go_live.py` with the kept Vercel and Cloudflare tokens; confirm https://transjakarta.radisa.cc answers
+- [ ] Delete any Streamlit Community Cloud app for this project (only the account owner can)
+
