@@ -20,7 +20,7 @@ class World:
     def __init__(self, new_site_up=True, domain_site_up=True, account_has_old=True, extra_record=False, build_state="READY"):
         self.build_state = build_state
         self.new_site_up, self.domain_site_up = new_site_up, domain_site_up
-        self.projects = {"radisa-transjakarta", "cheapeats-web", "jeopardy-app", "fashionapp"} if account_has_old else {"cheapeats-web"}
+        self.projects = {"radisa-transjakarta", "cheap-eats-bali", "jeopardy-app", "fashion-app"} if account_has_old else {"cheap-eats-bali"}
         self.domains = {"radisa-transjakarta": {DOMAIN}}
         self.records = [{"id": "rec1", "type": "CNAME", "name": DOMAIN, "content": "cname.vercel-dns.com", "proxied": False}]
         if extra_record:

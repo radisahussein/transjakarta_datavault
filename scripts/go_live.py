@@ -21,7 +21,7 @@ ZONE = "radisa.cc"
 OLD_PROJECT = "radisa-transjakarta"
 NEW_PROJECT = "transjakarta-datavault"
 REPO = "radisahussein/transjakarta_datavault"
-SIBLING_APPS = ("cheapeats", "jeopardy", "fashionapp")
+SIBLING_APPS = ("cheap-eats", "jeopardy", "fashion-app")
 SITE_MARKER = "Unique riders"
 
 
