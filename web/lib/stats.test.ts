@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { dayAverages, fareShares, peaks } from "./stats";
 
-// Intent: the Streamlit page's numbers carry over (TRD-13, "same numbers as today")
 test("full-day averages skip the two partial April days", () => {
   const daily = [
     { date: "2023-04-01", trips: 48, weekend: true },

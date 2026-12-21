@@ -38,7 +38,8 @@ def call(base, token, method, path, body=None):
     )
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
-            return json.load(response)
+            raw = response.read()
+            return json.loads(raw) if raw else None  # Vercel answers a project delete with 204 and no body
     except urllib.error.HTTPError as error:
         # The body can echo the request; only the status and path are reported
         raise Stop(f"{method} {path.split('?')[0]} answered {error.code}") from None
@@ -85,13 +86,15 @@ def new_project(vercel, scope):
     try:
         return vercel("GET", f"/v9/projects/{NEW_PROJECT}{scope}")
     except Stop:
-        return vercel("POST", f"/v11/projects{scope}", {
+        project = vercel("POST", f"/v11/projects{scope}", {
             "name": NEW_PROJECT,
             "framework": "nextjs",
             "rootDirectory": "web",
-            "sourceFilesOutsideRootDirectory": True,
             "gitRepository": {"type": "github", "repo": REPO},
         })
+        # The build reads ../datavault.duckdb, outside the root directory
+        vercel("PATCH", f"/v9/projects/{project['id']}{scope}", {"sourceFilesOutsideRootDirectory": True})
+        return project
 
 
 def production_alias(vercel, scope, project):
@@ -104,8 +107,8 @@ def production_alias(vercel, scope, project):
 
     def ready():
         latest = vercel("GET", query)["deployments"]
-        if latest and latest[0]["state"] == "ERROR":
-            raise Stop("the production build failed")
+        if latest and latest[0]["state"] in ("ERROR", "CANCELED"):
+            raise Stop(f"the production build ended {latest[0]['state']}")
         if not latest or latest[0]["state"] != "READY":
             return None
         # Vercel picks the project's vercel.app address; it is not always the project name
@@ -150,7 +153,8 @@ def main():
         vercel("DELETE", f"/v9/projects/{OLD_PROJECT}/domains/{DOMAIN}{scope}")
     if DOMAIN not in [d["name"] for d in vercel("GET", f"/v9/projects/{project['id']}/domains{scope}")["domains"]]:
         vercel("POST", f"/v10/projects/{project['id']}/domains{scope}", {"name": DOMAIN})
-    target = vercel("GET", f"/v6/domains/{DOMAIN}/config{scope}")["recommendedCNAME"][0]["value"].rstrip(".")
+    target = vercel("GET", f"/v6/domains/{DOMAIN}/config{scope}")["recommendedCNAME"]
+    target = min(target, key=lambda c: c["rank"])["value"].rstrip(".")
     record = {"type": "CNAME", "name": DOMAIN, "content": target, "proxied": False, "ttl": 1}
     if existing:
         cloudflare("PATCH", f"/zones/{zone}/dns_records/{existing[0]['id']}", record)

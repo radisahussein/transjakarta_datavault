@@ -2,7 +2,7 @@
 
 TransJakarta tap-in/tap-out records (April 2023) modelled with dbt and DuckDB, shown on a Next.js site at [transjakarta.radisa.cc](https://transjakarta.radisa.cc).
 
-![Site: daily trips and headline numbers](docs/images/site-ridership.png)
+![Site: daily trips and busiest corridors](docs/images/site-ridership.png)
 
 [dbt docs with lineage](https://radisahussein.github.io/transjakarta_datavault/) ·
 [Data source on Kaggle](https://www.kaggle.com/datasets/dikisahkan/transjakarta-transportation-transaction) (CC0; simulated trips on real TransJakarta routes and stops)
@@ -103,7 +103,7 @@ One page with four sections; each headline states its finding. It follows the li
 | **Peak hours** | Searchable corridor picker, demand heatmap (weekday × hour), trips by hour, top 10 peak slots |
 
 ![Fares and corridors section](docs/images/site-fares.png)
-![Peak hours section](docs/images/site-peak-hours.png)
+![Peak hours section: trips by hour and top 10 peak slots](docs/images/site-peak-hours.png)
 
 **Deploy (Vercel):** the Vercel project builds `web/` (root directory `web`) and bakes the marts from the committed `datavault.duckdb` into static pages, so nothing runs when someone visits. A push that touches neither `web/` nor `datavault.duckdb` skips the build. After changing a model or seed, run the commands under Setup and commit the rebuilt file. CI fails when the committed marts differ from a fresh build.
 
@@ -130,7 +130,8 @@ transjakarta_datavault/
 │   ├── download_data.py    # Kaggle download
 │   ├── generate_seeds.py   # stops + corridors from the raw CSV
 │   ├── load_raw.py         # DuckDB view over the CSV
-│   └── compare_marts.py    # CI: committed marts vs fresh build
+│   ├── compare_marts.py    # CI: committed marts vs fresh build
+│   └── go_live.py          # one-off: move the domain to the Vercel project
 ├── tests/                  # pytest
 ├── web/                    # Next.js site (static export)
 ├── .python-version         # 3.11
@@ -193,6 +194,7 @@ dbt docs: `uv run dbt docs generate --project-dir datavault_dbt --profiles-dir .
 | `test_phase1.py` | 7 | raw CSV, seeds and config files |
 | `test_phase2.py` | 2 | stop and corridor counts |
 | `test_phase3.py` | 4 | trip, complete-trip and corridor counts; daily total equals trip count |
+| `test_go_live.py` | 7 | the go-live script against stand-in Vercel and Cloudflare APIs: order of writes, and that it stops before any write when a check fails |
 | `web` (vitest) | 4 | the built page shows Unique riders equal to the distinct cards with all four sections; day averages, fare shares and peak slots |
 
 Known warning: `not_null_int_trips_enriched_tap_in_stop_id` — 28 trips whose stop cannot be recovered from coordinates.

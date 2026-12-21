@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
 
-// Carries the intent of the removed tests/test_dashboard.py: the page shows Unique riders equal to
-// the distinct cards, and all four sections render. Run after `pnpm build`.
+// The page shows Unique riders equal to the distinct cards, and all four sections render. Run after `pnpm build`.
 test("built page shows the distinct-card count as Unique riders in all four sections", async () => {
   const web = process.cwd();
   // The staging views read data/raw/transjakarta.csv relative to the repository root

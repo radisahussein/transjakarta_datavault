@@ -1,8 +1,6 @@
-"""The go-live script against a stand-in for the Vercel and Cloudflare APIs.
-
-Source: task constraints — move the domain from the iframe project, update the existing record,
-delete the old project only after the new site answers, tokens by environment only.
-"""
+"""The go-live script against a stand-in for the Vercel and Cloudflare APIs: it moves the domain,
+updates the existing record, deletes the old project only after the live domain answers, and
+reads its tokens from the environment only."""
 import json
 import re
 import subprocess
@@ -19,7 +17,8 @@ SECRETS = {"VERCEL_TOKEN": "vtok-SECRET", "CLOUDFLARE_API_TOKEN": "ctok-SECRET"}
 class World:
     """State and request log of the stand-in services."""
 
-    def __init__(self, new_site_up=True, domain_site_up=True, account_has_old=True, extra_record=False):
+    def __init__(self, new_site_up=True, domain_site_up=True, account_has_old=True, extra_record=False, build_state="READY"):
+        self.build_state = build_state
         self.new_site_up, self.domain_site_up = new_site_up, domain_site_up
         self.projects = {"radisa-transjakarta", "cheapeats-web", "jeopardy-app", "fashionapp"} if account_has_old else {"cheapeats-web"}
         self.domains = {"radisa-transjakarta": {DOMAIN}}
@@ -64,14 +63,16 @@ def make_handler(world):
                 return self.reply({"id": m[1], "name": m[1]}) if m[1] in world.projects else self.reply({}, 404)
             if m and method == "DELETE":
                 world.projects.discard(m[1])
-                return self.reply({})
+                return self.reply(None, 204, raw=b"")  # Vercel answers a project delete with no body
             if (method, path) == ("GET", "/v10/projects"):
                 return self.reply({"projects": [{"name": n} for n in sorted(world.projects)]})
             if (method, path) == ("POST", "/v11/projects"):
                 world.projects.add(body["name"])
                 return self.reply({"id": body["name"], "name": body["name"], "link": {"repoId": 7}})
+            if (method, path) == ("PATCH", "/v9/projects/transjakarta-datavault"):
+                return self.reply({})
             if (method, path) == ("GET", "/v6/deployments"):
-                return self.reply({"deployments": [{"uid": "d1", "state": "READY"}] if world.deployed else []})
+                return self.reply({"deployments": [{"uid": "d1", "state": world.build_state}] if world.deployed else []})
             if (method, path) == ("POST", "/v13/deployments"):
                 world.deployed = True
                 return self.reply({"id": "d1"})
@@ -89,7 +90,7 @@ def make_handler(world):
                 world.domains.setdefault(m[1], set()).add(body["name"])
                 return self.reply({})
             if path == f"/v6/domains/{DOMAIN}/config":
-                return self.reply({"recommendedCNAME": [{"rank": 1, "value": "abc123.vercel-dns-017.com."}]})
+                return self.reply({"recommendedCNAME": [{"rank": 2, "value": "old.vercel-dns.com."}, {"rank": 1, "value": "abc123.vercel-dns-017.com."}]})
             if (method, path) == ("GET", "/zones"):
                 return self.reply({"result": [{"id": "z1"}]})
             if (method, path) == ("GET", "/zones/z1/dns_records"):
@@ -137,12 +138,14 @@ def test_happy_path_moves_domain_updates_record_and_deletes_old_project_last():
     assert "radisa-transjakarta" not in world.projects and "transjakarta-datavault" in world.projects
     assert writes(world) == [
         ("POST", "/v11/projects"),
+        ("PATCH", "/v9/projects/transjakarta-datavault"),
         ("POST", "/v13/deployments"),
         ("DELETE", f"/v9/projects/radisa-transjakarta/domains/{DOMAIN}"),
         ("POST", "/v10/projects/transjakarta-datavault/domains"),
         ("PATCH", "/zones/z1/dns_records/rec1"),
         ("DELETE", "/v9/projects/radisa-transjakarta"),
     ]
+    assert "deleted radisa-transjakarta" in done.stdout
     assert world.auth == {"Bearer vtok-SECRET", "Bearer ctok-SECRET"}
     assert not any(v in done.stdout + done.stderr for v in SECRETS.values())
 
@@ -183,3 +186,11 @@ def test_missing_token_stops_before_any_request():
     env = {"PATH": "", "VERCEL_API": "http://127.0.0.1:9"}  # nothing listens there
     done = subprocess.run([sys.executable, str(SCRIPT)], env=env, capture_output=True, text=True)
     assert done.returncode != 0 and "KeyError: 'VERCEL_TOKEN'" in done.stderr
+
+
+def test_canceled_production_build_stops_before_touching_the_domain():
+    world = World(build_state="CANCELED")
+    done = run_script(world)
+    assert done.returncode != 0 and "ended CANCELED" in done.stderr
+    assert world.domains["radisa-transjakarta"] == {DOMAIN}
+    assert not [w for w in writes(world) if "domains" in w[1] or "dns_records" in w[1] or w[1] == "/v9/projects/radisa-transjakarta"]

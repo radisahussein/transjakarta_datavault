@@ -8,7 +8,7 @@ import { Peaks } from "@/components/Peaks";
 import { RevenueChart } from "@/components/RevenueChart";
 import { StopMap } from "@/components/StopMap";
 import { loadMarts } from "@/lib/data";
-import { dayAverages, fareShares, fmt, hourLabel, interchanges, pct } from "@/lib/stats";
+import { dayAverages, fareShares, fmt, hourLabel, interchanges, pct, peaks, topHours, totalGrid } from "@/lib/stats";
 
 const SECTIONS = [
   ["ridership", "Ridership"], ["fares", "Fares and corridors"], ["stops", "Stops"], ["peaks", "Peak hours"],
@@ -22,12 +22,7 @@ export default async function Page() {
   const groups = interchanges(stops);
   const bestGroup = groups.reduce((a, b) => (b.avg > a.avg ? b : a));
   const single = groups.find((g) => g.corridors === 1)!;
-  const allSlots = new Array(7 * surge.hours.length).fill(0);
-  Object.values(surge.byCorridor).forEach((g) => g.forEach((v, i) => (allSlots[i] += v)));
-  const hourTotals = surge.hours.map((h, i) =>
-    ({ h, t: [0, 1, 2, 3, 4, 5, 6].reduce((s, d) => s + allSlots[d * surge.hours.length + i], 0) }));
-  const [first, second] = [...hourTotals].sort((a, b) => b.t - a.t);
-  const topShare = (first.t + second.t) / hourTotals.reduce((s, x) => s + x.t, 0);
+  const busiest = topHours(peaks(totalGrid(surge.byCorridor, 7 * surge.hours.length), surge.hours).byHour, surge.hours);
   const completion = corridors.map((c) => c.completionPct);
   const free = shares[0], premium = shares[2];
 
@@ -135,7 +130,7 @@ export default async function Page() {
         </Section>
 
         <Section id="peaks" eyebrow="Peak hours"
-          title={`${hourLabel(Math.min(first.h, second.h))} and ${hourLabel(Math.max(first.h, second.h))} carry ${pct(topShare)} of all trips`}
+          title={`${busiest.hours.map(hourLabel).join(" and ")} carry ${pct(busiest.share)} of all trips`}
           lede="Pick a corridor to see its own rhythm of the week.">
           <Peaks surge={surge} corridors={corridors} />
         </Section>

@@ -2,7 +2,7 @@
 import { useId, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { Corridor, Surge } from "@/lib/data";
-import { DAY_LABELS, fmt, hourLabel, pct, peaks } from "@/lib/stats";
+import { DAY_LABELS, fmt, hourLabel, pct, peaks, topHours, totalGrid } from "@/lib/stats";
 import { Block } from "./Section";
 
 const ALL = "All corridors";
@@ -16,14 +16,11 @@ export function Peaks({ surge, corridors }: { surge: Surge; corridors: Corridor[
 
   const grid = useMemo(() => {
     if (selected) return surge.byCorridor[selected] ?? new Array(7 * hours.length).fill(0);
-    const total = new Array(7 * hours.length).fill(0);
-    for (const g of Object.values(surge.byCorridor)) g.forEach((v, i) => (total[i] += v));
-    return total;
+    return totalGrid(surge.byCorridor, 7 * hours.length);
   }, [selected, surge, hours]);
   const { baseline, byHour, slots } = useMemo(() => peaks(grid, hours), [grid, hours]);
   const hourly = hours.map((h, i) => ({ hour: hourLabel(h), trips: byHour[i] }));
-  const top2 = [...hourly].sort((a, b) => b.trips - a.trips).slice(0, 2);
-  const topShare = top2.reduce((s, h) => s + h.trips, 0) / byHour.reduce((s, t) => s + t, 0);
+  const busiest = topHours(byHour, hours);
   const max = Math.max(...grid) / baseline;
 
   return (
@@ -44,7 +41,7 @@ export function Peaks({ surge, corridors }: { surge: Surge; corridors: Corridor[
 
       <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
         <Block title="Trips by hour"
-          note={`${top2.map((h) => h.hour).sort().join(" and ")} carry ${pct(topShare)} of trips.`}>
+          note={`${busiest.hours.map(hourLabel).join(" and ")} carry ${pct(busiest.share)} of trips.`}>
           <div className="h-72 w-full" role="img" aria-label="Trips by hour of day">
             <ResponsiveContainer>
               <BarChart data={hourly}>

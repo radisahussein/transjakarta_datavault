@@ -43,7 +43,7 @@ export function StopMap({ stops }: { stops: Stop[] }) {
         id: "stops", type: "circle", source: "stops",
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["sqrt", ["get", "boardings"]], 0, 2, 15, 6, 30, 16],
-          "circle-color": ["interpolate", ["linear"], ["get", "corridors"], 1, "#60b4ff", 8, "#004280"],
+          "circle-color": ["interpolate", ["linear"], ["get", "corridors"], 1, "#60b4ff", Math.max(...stops.map((s) => s.corridors)), "#004280"],
           "circle-opacity": 0.75, "circle-stroke-width": 0.5, "circle-stroke-color": "#fff",
         },
       });

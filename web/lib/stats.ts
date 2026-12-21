@@ -57,4 +57,15 @@ export function peaks(grid: number[], hours: number[]) {
   return { baseline, byHour, slots };
 }
 
+export function totalGrid(byCorridor: Record<string, number[]>, size: number) {
+  const total = new Array<number>(size).fill(0);
+  for (const g of Object.values(byCorridor)) g.forEach((v, i) => (total[i] += v));
+  return total;
+}
+
+export function topHours(byHour: number[], hours: number[]) {
+  const ranked = hours.map((h, i) => ({ h, trips: byHour[i] })).sort((a, b) => b.trips - a.trips).slice(0, 2);
+  return { hours: ranked.map((r) => r.h).sort((a, b) => a - b), share: sum(ranked.map((r) => r.trips)) / sum(byHour) };
+}
+
 export const hourLabel = (h: number) => `${String(h).padStart(2, "0")}:00`;
