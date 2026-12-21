@@ -229,7 +229,7 @@ compare_marts.py after the build: 5 marts match
 
 ### Test Results
 ```
-pytest: 19 passed (13 existing + 6 go-live stand-in tests)
+pytest: 20 passed (13 existing + 7 go-live stand-in tests)
 web: vitest 4 passed; pnpm build exit 0
 ```
 
