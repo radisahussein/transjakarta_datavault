@@ -1,147 +1,115 @@
-import { Block, Section } from "@/components/Section";
-import { CorridorBars } from "@/components/CorridorBars";
-import { CorridorTable } from "@/components/CorridorTable";
-import { DailyChart } from "@/components/DailyChart";
-import { FareChart } from "@/components/FareChart";
-import { InterchangeChart } from "@/components/InterchangeChart";
-import { Peaks } from "@/components/Peaks";
-import { RevenueChart } from "@/components/RevenueChart";
-import { StopMap } from "@/components/StopMap";
+import { ForwardOldLinks } from "@/components/ForwardOldLinks";
 import { loadMarts } from "@/lib/data";
-import { dayAverages, fareShares, fmt, hourLabel, interchanges, pct, peaks, topHours, totalGrid } from "@/lib/stats";
+import { modelCounts, stack } from "@/lib/stack";
+import { fmt } from "@/lib/stats";
 
-const SECTIONS = [
-  ["ridership", "Ridership"], ["fares", "Fares and corridors"], ["stops", "Stops"], ["peaks", "Peak hours"],
-];
+const REPO = "https://github.com/radisahussein/transjakarta_datavault";
 
-export default async function Page() {
-  const { kpis, daily, corridors, stops, surge } = await loadMarts();
+export default async function Home() {
+  const { kpis, stops } = await loadMarts();
+  const { staging, intermediate, marts } = modelCounts;
 
-  const avg = dayAverages(daily);
-  const shares = fareShares(corridors);
-  const groups = interchanges(stops);
-  const bestGroup = groups.reduce((a, b) => (b.avg > a.avg ? b : a));
-  const single = groups.find((g) => g.corridors === 1)!;
-  const busiest = topHours(peaks(totalGrid(surge.byCorridor, 7 * surge.hours.length), surge.hours).byHour, surge.hours);
-  const completion = corridors.map((c) => c.completionPct);
-  const free = shares[0], premium = shares[2];
+  const steps = [
+    ["Kaggle CSV", "189,500 rows"], ["Staging", `${staging} models`], ["Intermediate", `${intermediate} model`],
+    ["Marts", `${marts} tables`], ["DuckDB file", "built once"], ["Next.js site", "static export"],
+  ];
+  const w = 118, gap = 20;
 
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-rule bg-bg/95 backdrop-blur">
+      <ForwardOldLinks />
+      <header className="border-b border-rule">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <span className="font-serif text-base font-bold whitespace-nowrap">TransJakarta <span className="hidden font-normal text-muted sm:inline">· April 2023</span></span>
-          <nav aria-label="Sections" className="-mr-2 flex gap-1 overflow-x-auto text-sm [scrollbar-width:none]">
-            {SECTIONS.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className="px-2.5 py-1 whitespace-nowrap text-muted hover:text-ink hover:shadow-[inset_0_-2px_0_var(--accent)]">{label}</a>
-            ))}
-          </nav>
+          <span className="font-serif text-base font-bold">TransJakarta</span>
+          <a href="/dashboard" className="text-sm font-semibold text-accent underline">Open the dashboard</a>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="pt-10">
-          <h1 className="max-w-[24ch] font-serif text-4xl leading-tight font-semibold sm:text-5xl">TransJakarta ridership, April 2023</h1>
-          <p className="mt-3 max-w-[64ch] text-muted">
-            Simulated tap-in and tap-out records on TransJakarta&apos;s real routes and stops, modelled with dbt and DuckDB.{" "}
-            <a className="underline hover:text-accent" href="https://github.com/radisahussein/transjakarta_datavault">Source code</a>
-            {" · "}
-            <a className="underline hover:text-accent" href="https://radisahussein.github.io/transjakarta_datavault/">dbt docs and lineage</a>
+        <div className="pt-12">
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-accent uppercase">Analytics engineering project</p>
+          <h1 className="mt-2 max-w-[22ch] font-serif text-4xl leading-tight font-semibold sm:text-5xl">TransJakarta ridership, April 2023</h1>
+          <p className="mt-4 max-w-[64ch] text-muted">
+            A dbt and DuckDB pipeline that turns a month of simulated TransJakarta tap-in and tap-out records, on the
+            system&apos;s real routes and stops, into a small dashboard of ridership, fares, stops and peak hours.
           </p>
-          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
+          <div className="mt-6 flex flex-wrap gap-3 text-sm">
+            <a href="/dashboard" className="bg-ink px-4 py-2 font-semibold text-bg">Open the dashboard</a>
+            <a href={REPO} className="border border-rule px-4 py-2 hover:border-ink">Source code</a>
+            <a href="https://radisahussein.github.io/transjakarta_datavault/" className="border border-rule px-4 py-2 hover:border-ink">dbt docs and lineage</a>
+          </div>
+          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-5">
             {[
               ["Trips", fmt(kpis.totalTrips)], ["Unique riders", fmt(kpis.uniqueRiders)],
               ["Revenue", `Rp ${(kpis.totalRevenue / 1e6).toFixed(1)}M`], ["Corridors", fmt(kpis.activeCorridors)],
+              ["Stops", fmt(stops.length)],
             ].map(([k, v]) => (
               <div key={k} className="border-t-2 border-ink pt-2">
                 <dt className="text-sm text-muted">{k}</dt>
-                <dd className="num font-serif text-3xl font-semibold sm:text-4xl">{v}</dd>
+                <dd className="num font-serif text-3xl font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
-          <details className="mt-6 border-y border-rule py-3">
-            <summary className="cursor-pointer font-semibold">About the data</summary>
-            <div className="mt-3 max-w-[70ch] space-y-2 text-sm text-muted">
-              <p>
-                Source:{" "}
-                <a className="underline" href="https://www.kaggle.com/datasets/dikisahkan/transjakarta-transportation-transaction">
-                  Transjakarta - Public Transportation Transaction</a>{" "}
-                on Kaggle (CC0), April 1–30, 2023. Its routes and stops come from TransJakarta&apos;s public GTFS feed; the trips were
-                generated with Python&apos;s Faker library, so read the patterns as a demonstration of the pipeline, not as real travel.
-              </p>
-              <ul className="list-disc space-y-1 pl-5">
-                <li>6,980 of 189,500 raw rows have no corridor ID and are dropped.</li>
-                <li>Trips without a tap-out time count as incomplete.</li>
-                <li>Fares are flat per corridor: free, Rp 3,500 or Rp 20,000. 5 corridors (3,602 trips) have no fare recorded.</li>
-                <li>April 1 and 2 are partial days, with 48 and 57 trips.</li>
-                <li>28 trips have no tap-in stop ID even after matching stop coordinates, so the Stops section leaves them out.</li>
-              </ul>
-            </div>
-          </details>
+          <p className="mt-4 max-w-[64ch] text-sm text-muted">
+            The data is a Kaggle dataset (CC0) whose trips were generated with Python&apos;s Faker library, so read the
+            patterns as a demonstration of the pipeline, not as real travel.
+          </p>
         </div>
 
-        <Section id="ridership" eyebrow="Ridership"
-          title={`Weekdays carry ${(avg.weekday / avg.weekend).toFixed(1)} times the trips of a weekend day`}
-          lede={`Weekdays average ${fmt(avg.weekday)} trips and weekend days ${fmt(avg.weekend)}, counting full days from April 3.`}>
-          <Block title="Daily trips"><DailyChart daily={daily} /></Block>
-          <Block title="Busiest corridors"
-            note={`Every corridor records a tap-out on ${Math.min(...completion).toFixed(1)}–${Math.max(...completion).toFixed(1)}% of trips.`}>
-            <CorridorBars corridors={corridors.slice(0, 10)} />
-          </Block>
-        </Section>
+        <section className="mt-12 border-t border-rule pt-8">
+          <h2 className="font-serif text-2xl font-semibold">The dashboard</h2>
+          <p className="mt-2 max-w-[62ch] text-muted">Four sections: daily trips, fares by corridor, a map of stops and a heatmap of peak hours.</p>
+          <a href="/dashboard" className="mt-5 block border border-rule">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/dashboard-preview.png" alt="Top of the dashboard: four headline numbers and a bar chart of daily trips" className="block w-full" />
+          </a>
+        </section>
 
-        <Section id="fares" eyebrow="Fares and corridors"
-          title={`${pct(free.trips, 0)} of trips are free, and Rp 20,000 routes earn ${pct(premium.revenue)} of revenue`}
-          lede={`Rp 20,000 routes carry ${pct(premium.trips)} of trips. Fares are flat per corridor.`}>
-          <div className="grid gap-10 lg:grid-cols-2">
-            <Block title="Who pays"><FareChart shares={shares} /></Block>
-            <Block title="Top 15 corridors by revenue">
-              <RevenueChart corridors={corridors.filter((c) => c.revenue !== null).sort((a, b) => b.revenue! - a.revenue!).slice(0, 15)} />
-            </Block>
-          </div>
-          <Block title={`All ${corridors.length} corridors`}><CorridorTable corridors={corridors} /></Block>
-        </Section>
+        <section className="mt-12 border-t border-rule pt-8">
+          <h2 className="font-serif text-2xl font-semibold">How it is built</h2>
+          <p className="mt-2 max-w-[62ch] text-muted">
+            dbt cleans and models the raw rows inside DuckDB. The site reads the finished tables once, when it is built,
+            so the live page needs no database.
+          </p>
+          <figure className="mt-6">
+            <svg viewBox="0 0 800 110" width="100%" role="img"
+              aria-label={`Pipeline: ${steps.map(([a, b]) => `${a} (${b})`).join(", then ")}`}>
+              {steps.map(([name, note], i) => {
+                const x = 2 + i * (w + gap);
+                return (
+                  <g key={name}>
+                    <rect x={x} y={25} width={w} height={60} fill="var(--partial)" stroke={i === 3 ? "var(--accent)" : "var(--rule)"} strokeWidth={i === 3 ? 2 : 1} />
+                    <text x={x + w / 2} y={52} textAnchor="middle" fontSize="14" fontWeight="600" fill="var(--ink)">{name}</text>
+                    <text x={x + w / 2} y={72} textAnchor="middle" fontSize="12" fill="var(--muted)">{note}</text>
+                    {i < steps.length - 1 && <path d={`M${x + w + 3} 55 h${gap - 6} m-5 -4 l5 4 l-5 4`} fill="none" stroke="var(--muted)" strokeWidth="1.5" />}
+                  </g>
+                );
+              })}
+            </svg>
+          </figure>
+        </section>
 
-        <Section id="stops" eyebrow="Stops"
-          title={`Stops on ${bestGroup.corridors} corridors average ${(bestGroup.avg / single.avg).toFixed(0)} times the boardings of a single-corridor stop`}
-          lede={`Each circle is one of ${fmt(stops.length)} stops, sized by boardings and coloured by how many corridors serve it.`}>
-          <StopMap stops={stops} />
-          <div className="grid gap-10 lg:grid-cols-2">
-            <Block title="Interchanges draw riders"
-              note={`Stops served by ${bestGroup.corridors} corridors average ${fmt(bestGroup.avg)} boardings.`}>
-              <InterchangeChart groups={groups} />
-            </Block>
-            <Block title="Busiest stops">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-ink text-left"><th className="py-1.5">Stop</th><th className="text-right">Boardings</th><th className="text-right">Corridors</th></tr>
-                </thead>
-                <tbody>
-                  {stops.slice(0, 20).map((s) => (
-                    <tr key={s.name} className="border-b border-rule">
-                      <td className="py-1.5 pr-2">{s.name}</td>
-                      <td className="num text-right">{fmt(s.boardings)}</td><td className="num text-right">{s.corridors}</td>
-                    </tr>
+        <section className="mt-12 border-t border-rule pt-8">
+          <h2 className="font-serif text-2xl font-semibold">Stack</h2>
+          <p className="mt-2 text-muted">Versions are read from the lockfiles when the site is built.</p>
+          <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {stack.map(({ group, tools }) => (
+              <div key={group} className="border-t-2 border-ink pt-2">
+                <h3 className="font-semibold">{group}</h3>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {tools.map(([name, version]) => (
+                    <li key={name} className="flex justify-between gap-3"><span>{name}</span><span className="num text-muted">{version}</span></li>
                   ))}
-                </tbody>
-              </table>
-            </Block>
+                </ul>
+              </div>
+            ))}
           </div>
-        </Section>
-
-        <Section id="peaks" eyebrow="Peak hours"
-          title={`${busiest.hours.map(hourLabel).join(" and ")} carry ${pct(busiest.share)} of all trips`}
-          lede="Pick a corridor to see its own rhythm of the week.">
-          <Peaks surge={surge} corridors={corridors} />
-        </Section>
+          <p className="mt-6 text-sm text-muted">Hosted on Vercel; the code is checked by GitHub Actions on every push.</p>
+        </section>
       </main>
 
       <footer className="border-t border-rule py-6 text-center text-sm text-muted">
         <p>
-          Built with dbt, DuckDB and Next.js ·{" "}
-          <a className="underline hover:text-accent" href="https://github.com/radisahussein/transjakarta_datavault">Source</a>
-        </p>
-        <p className="mt-2">
           © 2026 Radisa Rachmadi ·{" "}
           <a className="underline hover:text-accent" href="mailto:radisahrachmadi@gmail.com">Email</a> ·{" "}
           <a className="underline hover:text-accent" href="https://github.com/radisahussein">GitHub</a> ·{" "}

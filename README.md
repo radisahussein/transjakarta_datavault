@@ -1,6 +1,6 @@
 # DataVault
 
-TransJakarta tap-in/tap-out records (April 2023) modelled with dbt and DuckDB, shown on a Next.js site at [transjakarta.radisa.cc](https://transjakarta.radisa.cc).
+TransJakarta tap-in/tap-out records (April 2023) modelled with dbt and DuckDB, shown on a Next.js site at [transjakarta.radisa.cc](https://transjakarta.radisa.cc): a project page at the root and the dashboard at [/dashboard](https://transjakarta.radisa.cc/dashboard).
 
 ![Site: headline numbers and daily trips](docs/images/site-ridership.png)
 
